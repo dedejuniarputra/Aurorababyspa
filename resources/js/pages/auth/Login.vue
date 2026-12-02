@@ -94,7 +94,7 @@ const submit = () => {
                 <InputError id="email-error" class="mt-2" :message="form.errors.email" />
             </div>
 
-            <div class="mt-4">
+            <div class="mt-3">
                 <InputLabel for="password" value="Kata Sandi" />
 
                 <PasswordInput
@@ -126,9 +126,9 @@ const submit = () => {
                 </div>
             </div>
 
-            <div class="mt-5">
+            <div class="mt-3.5">
                 <PrimaryButton
-                    class="w-full justify-center py-2.5"
+                    class="w-full justify-center py-2"
                     :class="{ 'opacity-25': form.processing }"
                     :disabled="form.processing"
                 >
@@ -138,7 +138,7 @@ const submit = () => {
             </div>
         </form>
 
-        <p class="mt-6 border-t border-sky-100 pt-4 text-center text-sm text-slate-600">
+        <p class="mt-4 border-t border-sky-100 pt-3 text-center text-sm text-slate-600">
             Belum punya akun?
             <Link
                 :href="route('register')"

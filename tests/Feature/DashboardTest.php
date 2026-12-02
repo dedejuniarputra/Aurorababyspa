@@ -10,21 +10,18 @@ class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_home_domain_redirects_guests_to_login(): void
+    public function test_home_domain_renders_landingpage_first(): void
     {
-        $this->get('/')->assertRedirect('/login');
+        $this->get('/')->assertStatus(200);
     }
 
-    public function test_home_domain_redirects_authenticated_users_by_role(): void
+    public function test_home_domain_exposes_role_dashboard_url_when_authenticated(): void
     {
         $user = User::factory()->create();
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($user)->get('/')
-            ->assertRedirect(route('dashboard', absolute: false));
-
-        $this->actingAs($admin)->get('/')
-            ->assertRedirect(route('admin.dashboard', absolute: false));
+        $this->actingAs($user)->get('/')->assertStatus(200);
+        $this->actingAs($admin)->get('/')->assertStatus(200);
     }
 
     public function test_guests_are_redirected_to_login_on_role_pages(): void

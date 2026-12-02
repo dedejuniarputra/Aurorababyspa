@@ -1,20 +1,11 @@
 <?php
 
+use App\Http\Controllers\LandingpageController;
 use App\Http\Controllers\ProfileController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function (Request $request) {
-    if ($user = $request->user()) {
-        return redirect($user->dashboardUrl());
-    }
-
-    // Preserve one-time flash notifications (e.g. logout toast) across the root redirect.
-    session()->reflash();
-
-    return redirect()->route('login');
-})->name('home');
+Route::get('/', LandingpageController::class)->name('home');
 
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');

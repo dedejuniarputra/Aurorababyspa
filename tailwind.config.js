@@ -15,6 +15,7 @@ export default {
             fontFamily: {
                 sans: ['Lato', ...defaultTheme.fontFamily.sans],
                 display: ['Quicksand', ...defaultTheme.fontFamily.sans],
+                hero: ['"Plus Jakarta Sans"', ...defaultTheme.fontFamily.sans],
             },
         },
     },

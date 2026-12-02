@@ -16,15 +16,9 @@ class DatabaseSeeder extends Seeder
         $accounts = [
             [
                 'name' => 'Admin Aurora',
-                'email' => 'admin@aurorababyspa.com',
-                'password' => 'Admin123!',
+                'email' => 'aurorababymomspalampung@gmail.com',
+                'password' => 'Aurora#1003.!',
                 'role' => User::ROLE_ADMIN,
-            ],
-            [
-                'name' => 'User Aurora',
-                'email' => 'user@aurorababyspa.com',
-                'password' => 'User123!',
-                'role' => User::ROLE_USER,
             ],
         ];
 

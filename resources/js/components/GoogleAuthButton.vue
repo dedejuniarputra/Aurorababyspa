@@ -9,7 +9,7 @@ defineProps<{
         <!-- Full-page anchor redirect so browser navigates directly to Google OAuth without XHR/CORS -->
         <a
             :href="route('google.redirect')"
-            class="flex w-full items-center justify-center gap-2.5 rounded-lg border border-sky-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2"
+            class="flex w-full items-center justify-center gap-2.5 rounded-lg border border-sky-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2"
         >
             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -32,7 +32,7 @@ defineProps<{
             {{ label }}
         </a>
 
-        <div class="my-5 flex items-center gap-3">
+        <div class="my-3.5 flex items-center gap-3">
             <div class="h-px flex-1 bg-sky-100" />
             <span class="text-xs text-slate-400">atau</span>
             <div class="h-px flex-1 bg-sky-100" />
