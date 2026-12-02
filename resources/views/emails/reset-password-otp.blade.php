@@ -16,7 +16,7 @@
                     <tr>
                         <td align="center" style="padding: 28px 32px 16px 32px; border-bottom: 1px solid #e0f2fe;">
                             <div style="font-size: 22px; font-weight: 800; color: #0284c7; letter-spacing: 0.3px;">
-                                Aurora Baby Spa
+                                Aurora Baby Mom Spa
                             </div>
                             <div style="margin-top: 4px; font-size: 12px; font-weight: 600; color: #e11d48; letter-spacing: 0.5px;">
                                 Mom, Kids &amp; Baby Spa Lampung
