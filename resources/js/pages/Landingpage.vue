@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import CuteStarIcon from '@/components/CuteStarIcon.vue';
+import LayananIcon from '@/components/LayananIcon.vue';
+import LayananPage from '@/pages/Layanan/layananpage.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import {
     ArrowDown,
@@ -23,7 +25,15 @@ defineProps<{
     dashboardUrl?: string | null;
 }>();
 
-const activeSection = ref<'beranda' | 'lokasi'>('beranda');
+const navItems = [
+    { id: 'beranda', label: 'Beranda', icon: Home },
+    { id: 'layanan', label: 'Layanan', icon: LayananIcon },
+    { id: 'lokasi', label: 'Lokasi', icon: MapPin },
+] as const;
+
+type NavSectionId = (typeof navItems)[number]['id'];
+
+const activeSection = ref<NavSectionId>('beranda');
 const isMobileMenuOpen = ref(false);
 const hasScrolled = ref(false);
 const showBackToTop = ref(false);
@@ -42,8 +52,13 @@ const handleScroll = () => {
     showBackToTop.value = window.scrollY > 150;
 
     const lokasiEl = document.getElementById('lokasi');
-    if (lokasiEl && lokasiEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+    const layananEl = document.getElementById('layanan');
+    const threshold = window.innerHeight * 0.45;
+
+    if (lokasiEl && lokasiEl.getBoundingClientRect().top <= threshold) {
         activeSection.value = 'lokasi';
+    } else if (layananEl && layananEl.getBoundingClientRect().top <= threshold) {
+        activeSection.value = 'layanan';
     } else {
         activeSection.value = 'beranda';
     }
@@ -58,7 +73,7 @@ onUnmounted(() => {
     window.removeEventListener('scroll', handleScroll);
 });
 
-const scrollToSection = (section: 'beranda' | 'lokasi') => {
+const scrollToSection = (section: NavSectionId) => {
     activeSection.value = section;
     isMobileMenuOpen.value = false;
     document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' });
@@ -84,11 +99,11 @@ const scrollToTop = () => {
             "
         >
             <div
-                class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-14"
+                class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-14"
             >
                 <Link
                     :href="route('home')"
-                    class="flex items-center gap-1.5 focus:outline-none sm:gap-2 md:justify-self-start"
+                    class="flex items-center gap-1.5 focus:outline-none sm:gap-2 lg:justify-self-start"
                     @click="isMobileMenuOpen = false"
                 >
                     <img
@@ -110,38 +125,27 @@ const scrollToTop = () => {
                     </div>
                 </Link>
 
-                <nav aria-label="Navigasi utama" class="hidden items-center gap-2 font-nunito md:flex md:justify-self-center">
+                <nav aria-label="Navigasi utama" class="hidden items-center gap-1.5 font-nunito md:flex lg:justify-self-center lg:gap-2">
                     <button
+                        v-for="item in navItems"
+                        :key="item.id"
                         type="button"
-                        class="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm transition focus:outline-none focus:ring-2 focus:ring-sky-300"
+                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition focus:outline-none focus:ring-2 focus:ring-sky-300 lg:px-3.5"
                         :class="
-                            activeSection === 'beranda'
+                            activeSection === item.id
                                 ? 'bg-sky-100/90 font-bold text-[#0b5d94]'
                                 : 'font-bold text-[#0f2342] hover:bg-sky-50 hover:text-[#0b5d94]'
                         "
-                        @click="scrollToSection('beranda')"
+                        @click="scrollToSection(item.id)"
                     >
-                        <Home class="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>Beranda</span>
-                    </button>
-                    <button
-                        type="button"
-                        class="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm transition focus:outline-none focus:ring-2 focus:ring-sky-300"
-                        :class="
-                            activeSection === 'lokasi'
-                                ? 'bg-sky-100/90 font-bold text-[#0b5d94]'
-                                : 'font-bold text-[#0f2342] hover:bg-sky-50 hover:text-[#0b5d94]'
-                        "
-                        @click="scrollToSection('lokasi')"
-                    >
-                        <MapPin class="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>Lokasi</span>
+                        <component :is="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{{ item.label }}</span>
                     </button>
                 </nav>
 
                 <Link
                     :href="dashboardUrl || route('login')"
-                    class="hidden items-center gap-2 rounded-lg bg-[#1b75bc] px-5 py-2 font-nunito text-sm font-bold text-white shadow-sm transition hover:bg-[#155f99] focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2 md:inline-flex md:justify-self-end"
+                    class="hidden items-center gap-2 rounded-lg bg-[#1b75bc] px-4 py-2 font-nunito text-sm font-bold text-white shadow-sm transition hover:bg-[#155f99] focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2 md:inline-flex lg:justify-self-end lg:px-5"
                 >
                     <LogIn class="h-4 w-4" aria-hidden="true" />
                     <span>{{ dashboardUrl ? 'Dashboard' : 'Masuk / Daftar' }}</span>
@@ -175,30 +179,19 @@ const scrollToTop = () => {
                 >
                     <nav aria-label="Navigasi mobile" class="flex flex-col gap-1.5 font-nunito">
                         <button
+                            v-for="item in navItems"
+                            :key="item.id"
                             type="button"
                             class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-left text-sm transition focus:outline-none focus:ring-2 focus:ring-sky-300"
                             :class="
-                                activeSection === 'beranda'
+                                activeSection === item.id
                                     ? 'bg-sky-100/90 font-bold text-[#0b5d94]'
                                     : 'font-bold text-[#0f2342] hover:bg-sky-50 hover:text-[#0b5d94]'
                             "
-                            @click="scrollToSection('beranda')"
+                            @click="scrollToSection(item.id)"
                         >
-                            <Home class="h-4 w-4 shrink-0" aria-hidden="true" />
-                            <span>Beranda</span>
-                        </button>
-                        <button
-                            type="button"
-                            class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-left text-sm transition focus:outline-none focus:ring-2 focus:ring-sky-300"
-                            :class="
-                                activeSection === 'lokasi'
-                                    ? 'bg-sky-100/90 font-bold text-[#0b5d94]'
-                                    : 'font-bold text-[#0f2342] hover:bg-sky-50 hover:text-[#0b5d94]'
-                            "
-                            @click="scrollToSection('lokasi')"
-                        >
-                            <MapPin class="h-4 w-4 shrink-0" aria-hidden="true" />
-                            <span>Lokasi</span>
+                            <component :is="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>{{ item.label }}</span>
                         </button>
                     </nav>
 
@@ -419,7 +412,7 @@ const scrollToTop = () => {
                         type="button"
                         class="animate-float-scroll inline-flex flex-col items-center gap-1 text-[11px] font-bold uppercase tracking-widest transition-colors duration-300 hover:text-sky-400 focus:outline-none"
                         :class="hasScrolled ? 'text-sky-400' : 'text-slate-500/80'"
-                        @click="scrollToSection('lokasi')"
+                        @click="scrollToSection('layanan')"
                     >
                         <span>Scroll</span>
                         <ArrowDown class="h-4 w-4" aria-hidden="true" />
@@ -445,7 +438,9 @@ const scrollToTop = () => {
                 </svg>
             </section>
 
-            <section id="lokasi" class="bg-gradient-to-b from-white via-[#f8fbff] to-[#f8fbff] py-12 font-nunito sm:py-16 lg:py-20">
+            <LayananPage />
+
+            <section id="lokasi" class="scroll-mt-16 bg-gradient-to-b from-[#f3f8fe] via-[#f7fafe] to-[#f8fbff] py-12 font-nunito sm:py-16 lg:py-20">
                 <div class="mx-auto max-w-7xl px-5 sm:px-10 lg:px-14">
                     <div class="mx-auto max-w-xl text-center">
                         <span
@@ -468,7 +463,7 @@ const scrollToTop = () => {
                     <div class="mt-8 grid items-stretch gap-5 sm:mt-12 sm:gap-6 lg:grid-cols-12 lg:gap-8">
                         <div class="flex flex-col gap-4 sm:gap-5 lg:col-span-5">
                             <div
-                                class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm shadow-sky-900/5 sm:p-6"
+                                class="rounded-2xl border border-sky-100/90 bg-white p-5 shadow-[0_6px_18px_-6px_rgba(27,117,188,0.1)] sm:p-6"
                             >
                                 <div class="flex items-center gap-3.5">
                                     <div
@@ -487,7 +482,7 @@ const scrollToTop = () => {
                             </div>
 
                             <div
-                                class="flex flex-1 flex-col justify-between rounded-2xl border border-slate-100 bg-white p-5 shadow-sm shadow-sky-900/5 sm:p-6"
+                                class="flex flex-1 flex-col justify-between rounded-2xl border border-sky-100/90 bg-white p-5 shadow-[0_6px_18px_-6px_rgba(27,117,188,0.1)] sm:p-6"
                             >
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex items-center gap-3.5">
