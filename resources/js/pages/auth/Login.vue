@@ -121,7 +121,7 @@ const submit = () => {
                         :href="route('password.request')"
                         class="rounded-md text-sm text-rose-600 underline decoration-rose-300 underline-offset-4 transition hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2"
                     >
-                        Lupa kata sandi?
+                        Lupa kata
                     </Link>
                 </div>
             </div>

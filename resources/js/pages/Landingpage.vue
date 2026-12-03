@@ -1,20 +1,21 @@
 <script setup lang="ts">
-import ApplicationLogo from '@/components/ApplicationLogo.vue';
+import CuteStarIcon from '@/components/CuteStarIcon.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import {
     ArrowDown,
     ArrowRight,
     ArrowUp,
     Award,
+    CalendarCheck,
     Clock,
-    Image as ImageIcon,
+    Home,
     Instagram,
     LogIn,
     Mail,
     MapPin,
+    Menu,
     ShieldCheck,
-    Sparkles,
-    Star,
+    X,
 } from 'lucide-vue-next';
 import { onMounted, onUnmounted, ref } from 'vue';
 
@@ -23,6 +24,7 @@ defineProps<{
 }>();
 
 const activeSection = ref<'beranda' | 'lokasi'>('beranda');
+const isMobileMenuOpen = ref(false);
 const hasScrolled = ref(false);
 const showBackToTop = ref(false);
 const currentYear = new Date().getFullYear();
@@ -58,11 +60,13 @@ onUnmounted(() => {
 
 const scrollToSection = (section: 'beranda' | 'lokasi') => {
     activeSection.value = section;
+    isMobileMenuOpen.value = false;
     document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' });
 };
 
 const scrollToTop = () => {
     activeSection.value = 'beranda';
+    isMobileMenuOpen.value = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 </script>
@@ -70,170 +74,293 @@ const scrollToTop = () => {
 <template>
     <Head title="Aurora Mom, Kids & Baby Spa Lampung" />
 
-    <div class="min-h-screen bg-white font-hero text-slate-800">
+    <div class="min-h-screen bg-white font-nunito text-slate-800">
         <header
-            class="sticky top-0 z-30 border-b border-sky-100/70 bg-white/85 backdrop-blur-md"
+            class="fixed inset-x-0 top-0 z-30 transition-all duration-300"
+            :class="
+                hasScrolled
+                    ? 'border-b border-white/50 bg-white/65 shadow-sm backdrop-blur-md'
+                    : 'border-b border-sky-100/80 bg-white shadow-sm shadow-sky-900/5'
+            "
         >
             <div
-                class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-3.5 sm:px-10 lg:px-14"
+                class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-14"
             >
                 <Link
                     :href="route('home')"
-                    class="flex items-center gap-2.5 focus:outline-none"
+                    class="flex items-center gap-2 focus:outline-none sm:gap-2.5 md:justify-self-start"
+                    @click="isMobileMenuOpen = false"
                 >
-                    <ApplicationLogo class="h-10 w-auto shrink-0 sm:h-11" />
+                    <img
+                        src="/images/aurora-icon.png"
+                        alt="Aurora Mom, Kids & Baby Spa Lampung"
+                        class="h-9 w-auto shrink-0 object-contain sm:h-11"
+                    />
                     <div class="flex flex-col justify-center">
-                        <span class="block text-lg font-extrabold leading-tight tracking-tight text-[#086996] sm:text-[19px]">
+                        <span
+                            class="block font-aurora text-xl font-normal leading-none tracking-wide text-[#1b75bc] sm:text-2xl"
+                        >
                             Aurora
                         </span>
-                        <span class="block text-[11px] font-bold leading-tight text-[#e5689b]">
+                        <span
+                            class="mt-0.5 block font-aurora text-[11px] font-normal leading-tight tracking-wide text-[#c9427b] sm:text-xs"
+                        >
                             Mom, Kids &amp; Baby Spa Lampung
                         </span>
                     </div>
                 </Link>
 
-                <nav aria-label="Navigasi utama" class="flex items-center gap-1 sm:gap-2">
+                <nav aria-label="Navigasi utama" class="hidden items-center gap-2 font-nunito md:flex md:justify-self-center">
                     <button
                         type="button"
-                        class="rounded-xl px-4 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-sky-300"
+                        class="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm transition focus:outline-none focus:ring-2 focus:ring-sky-300"
                         :class="
                             activeSection === 'beranda'
-                                ? 'bg-sky-50 font-bold text-sky-700'
-                                : 'font-medium text-slate-600 hover:bg-sky-50/70 hover:text-sky-700'
+                                ? 'bg-sky-100/90 font-bold text-[#0b5d94]'
+                                : 'font-bold text-[#0f2342] hover:bg-sky-50 hover:text-[#0b5d94]'
                         "
                         @click="scrollToSection('beranda')"
                     >
-                        Beranda
+                        <Home class="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>Beranda</span>
                     </button>
                     <button
                         type="button"
-                        class="rounded-xl px-4 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-sky-300"
+                        class="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm transition focus:outline-none focus:ring-2 focus:ring-sky-300"
                         :class="
                             activeSection === 'lokasi'
-                                ? 'bg-sky-50 font-bold text-sky-700'
-                                : 'font-medium text-slate-600 hover:bg-sky-50/70 hover:text-sky-700'
+                                ? 'bg-sky-100/90 font-bold text-[#0b5d94]'
+                                : 'font-bold text-[#0f2342] hover:bg-sky-50 hover:text-[#0b5d94]'
                         "
                         @click="scrollToSection('lokasi')"
                     >
-                        Lokasi
+                        <MapPin class="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>Lokasi</span>
                     </button>
                 </nav>
 
                 <Link
                     :href="dashboardUrl || route('login')"
-                    class="inline-flex items-center gap-2 rounded-xl bg-[#0277b6] px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-sky-900/15 transition hover:bg-[#036499] focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2"
+                    class="hidden items-center gap-2 rounded-lg bg-[#1b75bc] px-5 py-2 font-nunito text-sm font-bold text-white shadow-sm transition hover:bg-[#155f99] focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2 md:inline-flex md:justify-self-end"
                 >
                     <LogIn class="h-4 w-4" aria-hidden="true" />
                     <span>{{ dashboardUrl ? 'Dashboard' : 'Masuk / Daftar' }}</span>
                 </Link>
+
+                <button
+                    type="button"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-md bg-sky-100/90 text-[#0b5d94] transition hover:bg-sky-100 focus:outline-none focus:ring-2 focus:ring-sky-300 md:hidden"
+                    :aria-expanded="isMobileMenuOpen"
+                    aria-controls="mobile-menu"
+                    aria-label="Toggle menu navigasi"
+                    @click="isMobileMenuOpen = !isMobileMenuOpen"
+                >
+                    <X v-if="isMobileMenuOpen" class="h-5 w-5" aria-hidden="true" />
+                    <Menu v-else class="h-5 w-5" aria-hidden="true" />
+                </button>
             </div>
+
+            <Transition
+                enter-active-class="transition duration-200 ease-out"
+                enter-from-class="-translate-y-2 opacity-0"
+                enter-to-class="translate-y-0 opacity-100"
+                leave-active-class="transition duration-150 ease-in"
+                leave-from-class="translate-y-0 opacity-100"
+                leave-to-class="-translate-y-2 opacity-0"
+            >
+                <div
+                    v-if="isMobileMenuOpen"
+                    id="mobile-menu"
+                    class="border-t border-sky-100/80 bg-white/95 px-4 pb-4 pt-3 shadow-lg shadow-sky-900/5 backdrop-blur-md md:hidden"
+                >
+                    <nav aria-label="Navigasi mobile" class="flex flex-col gap-1.5 font-nunito">
+                        <button
+                            type="button"
+                            class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-left text-sm transition focus:outline-none focus:ring-2 focus:ring-sky-300"
+                            :class="
+                                activeSection === 'beranda'
+                                    ? 'bg-sky-100/90 font-bold text-[#0b5d94]'
+                                    : 'font-bold text-[#0f2342] hover:bg-sky-50 hover:text-[#0b5d94]'
+                            "
+                            @click="scrollToSection('beranda')"
+                        >
+                            <Home class="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>Beranda</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-left text-sm transition focus:outline-none focus:ring-2 focus:ring-sky-300"
+                            :class="
+                                activeSection === 'lokasi'
+                                    ? 'bg-sky-100/90 font-bold text-[#0b5d94]'
+                                    : 'font-bold text-[#0f2342] hover:bg-sky-50 hover:text-[#0b5d94]'
+                            "
+                            @click="scrollToSection('lokasi')"
+                        >
+                            <MapPin class="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>Lokasi</span>
+                        </button>
+                    </nav>
+
+                    <div class="mt-3 border-t border-sky-100/80 pt-3">
+                        <Link
+                            :href="dashboardUrl || route('login')"
+                            class="flex w-full items-center justify-center gap-2 rounded-lg bg-[#1b75bc] px-4 py-2.5 font-nunito text-sm font-bold text-white shadow-sm transition hover:bg-[#155f99] focus:outline-none focus:ring-2 focus:ring-sky-300"
+                            @click="isMobileMenuOpen = false"
+                        >
+                            <LogIn class="h-4 w-4" aria-hidden="true" />
+                            <span>{{ dashboardUrl ? 'Dashboard' : 'Masuk / Daftar' }}</span>
+                        </Link>
+                    </div>
+                </div>
+            </Transition>
         </header>
 
         <main>
             <section
                 id="beranda"
-                class="hero-backdrop relative flex min-h-[calc(100dvh-73px)] flex-col justify-between overflow-hidden"
+                class="hero-backdrop relative flex min-h-dvh flex-col justify-between overflow-hidden pt-20 sm:pt-24"
             >
                 <div
-                    class="mx-auto flex w-full max-w-7xl flex-1 items-center px-6 pb-4 pt-8 sm:px-10 lg:px-14 lg:py-10"
+                    class="relative z-20 mx-auto flex w-full max-w-7xl flex-1 items-center px-5 py-5 sm:px-10 sm:py-6 lg:px-14"
                 >
-                    <div class="grid w-full items-center gap-10 lg:grid-cols-12 lg:gap-14">
+                    <div class="grid w-full items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-12">
                         <div class="lg:col-span-6">
-                            <span
-                                class="inline-flex items-center gap-1.5 rounded-full bg-sky-100/90 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0277b6]"
-                            >
-                                <Sparkles class="h-3.5 w-3.5" aria-hidden="true" />
-                                Profesional &amp; Terpercaya
-                            </span>
-
                             <h1
-                                class="mt-5 max-w-[560px] font-hero text-3xl font-extrabold leading-[1.28] tracking-normal text-slate-900 sm:text-4xl sm:leading-[1.28] lg:text-[44px] lg:leading-[1.26]"
+                                class="max-w-[560px] font-heading text-[28px] font-semibold leading-[1.24] tracking-tight text-[#0f2342] sm:text-4xl lg:text-5xl lg:leading-[1.18]"
                             >
-                                Perawatan Mom, Kids &amp; Baby Spa Premium untuk Ibu &amp; Si Kecil
+                                Sentuhan Penuh Kasih untuk Bunda dan Si Kecil
                             </h1>
 
-                            <p class="mt-5 max-w-[490px] text-sm leading-[1.75] text-slate-600 sm:text-[15px]">
-                                Aurora Mom, Kids &amp; Baby Spa menghadirkan pengalaman spa terbaik
-                                untuk ibu, anak-anak, dan bayi Anda dengan terapis bersertifikat,
-                                produk organik aman, dan suasana yang nyaman &amp; menenangkan.
+                            <p class="mt-3.5 max-w-[510px] text-sm font-semibold leading-[1.7] text-[#1d3b58] sm:mt-4 sm:text-base sm:leading-[1.75]">
+                                Hadirkan momen nyaman bersama Aurora. Mulai dari pijat bayi, perawatan
+                                anak, hingga spa relaksasi untuk Bunda, semuanya ditangani dengan
+                                lembut oleh terapis bersertifikat.
                             </p>
 
-                            <div class="mt-7 flex flex-wrap items-center gap-4">
+                            <div class="mt-6 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-3.5">
                                 <Link
                                     :href="dashboardUrl || route('login')"
-                                    class="inline-flex items-center gap-2 rounded-xl bg-[#0277b6] px-6 py-3 text-sm font-bold text-white shadow-md shadow-sky-900/15 transition hover:bg-[#036499] focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2"
+                                    class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#e25d88] px-4 py-2.5 font-nunito text-[13px] font-bold text-white shadow-sm shadow-rose-900/10 transition duration-200 hover:bg-[#d14c78] focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2 sm:gap-2 sm:px-6 sm:py-3 sm:text-sm"
                                 >
-                                    <LogIn class="h-4 w-4" aria-hidden="true" />
-                                    Booking Sekarang
+                                    <CalendarCheck class="h-4 w-4 shrink-0" aria-hidden="true" />
+                                    <span>Booking Sekarang</span>
                                 </Link>
 
                                 <button
                                     type="button"
-                                    class="group inline-flex items-center gap-2 rounded-xl border border-[#e7c5d4] bg-white/75 px-6 py-3 text-sm font-semibold text-[#9d4a6e] backdrop-blur-sm transition duration-200 hover:border-[#d9a7be] hover:bg-rose-50/60 focus:outline-none focus:ring-2 focus:ring-rose-200 focus:ring-offset-2"
+                                    class="group inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#ebc2d1] bg-white/85 px-4 py-2.5 font-nunito text-[13px] font-semibold text-[#b8436e] shadow-sm backdrop-blur-sm transition duration-200 hover:border-[#dea6ba] hover:bg-white focus:outline-none focus:ring-2 focus:ring-rose-200 focus:ring-offset-2 sm:gap-2 sm:px-6 sm:py-3 sm:text-sm"
                                     @click="scrollToSection('lokasi')"
                                 >
-                                    Lihat Lokasi
-                                    <ArrowRight class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+                                    <span>Lihat Lokasi</span>
+                                    <ArrowRight class="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
                                 </button>
                             </div>
 
-                            <div class="mt-8 flex flex-wrap items-center gap-10">
+                            <div class="mt-6 flex flex-wrap items-start gap-x-5 gap-y-3 font-nunito sm:mt-9 sm:gap-10">
                                 <div>
-                                    <p class="text-2xl font-extrabold tracking-tight text-[#0277b6]">
-                                        500+
+                                    <p class="text-2xl font-extrabold tracking-tight text-[#0f2342] sm:text-[34px]">
+                                        100+
                                     </p>
-                                    <p class="mt-0.5 text-xs font-medium text-slate-500">
-                                        Bayi Bahagia
+                                    <p class="mt-0.5 text-[11px] font-bold leading-snug text-[#c94270] sm:mt-1 sm:text-sm">
+                                        Costumer Kami
                                     </p>
                                 </div>
                                 <div>
-                                    <p class="flex items-center gap-1 text-2xl font-extrabold tracking-tight text-[#0277b6]">
-                                        4.9
-                                        <Star class="h-4 w-4 fill-[#0277b6] text-[#0277b6]" aria-hidden="true" />
+                                    <p class="text-2xl font-extrabold tracking-tight text-[#0f2342] sm:text-[34px]">
+                                        6+
                                     </p>
-                                    <p class="mt-0.5 text-xs font-medium text-slate-500">
-                                        Rating Rata-rata
-                                    </p>
-                                </div>
-                                <div>
-                                    <p class="text-2xl font-extrabold tracking-tight text-[#0277b6]">
-                                        5+
-                                    </p>
-                                    <p class="mt-0.5 text-xs font-medium text-slate-500">
+                                    <p class="mt-0.5 text-[11px] font-bold leading-snug text-[#c94270] sm:mt-1 sm:text-sm">
                                         Tahun Berpengalaman
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-2xl font-extrabold tracking-tight text-[#0f2342] sm:text-[34px]">
+                                        10+
+                                    </p>
+                                    <p class="mt-0.5 text-[11px] font-bold leading-snug text-[#c94270] sm:mt-1 sm:text-sm">
+                                        Layanan Tersedia
                                     </p>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="px-3 sm:px-4 lg:col-span-6 lg:px-0">
+                        <div class="mt-4 px-2 sm:mt-12 sm:px-4 lg:col-span-6 lg:mt-0 lg:px-0">
                             <div class="relative mx-auto max-w-[540px] lg:ml-auto lg:mr-4">
-                                <div
-                                    class="flex aspect-[3/2] w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed border-gray-300 bg-gray-100/90 p-6 text-center text-gray-500 shadow-xl shadow-sky-900/5"
+                                <!-- Pastel rainbow & smiling cloud decoration at top-right corner -->
+                                <svg
+                                    class="pointer-events-none absolute -top-14 -right-1 z-20 h-14 w-28 rotate-[10deg] sm:-top-[5.25rem] sm:-right-2 sm:h-20 sm:w-40"
+                                    viewBox="2 22 158 78"
+                                    fill="none"
+                                    aria-hidden="true"
                                 >
-                                    <ImageIcon class="h-10 w-10 text-gray-400" aria-hidden="true" />
-                                    <p class="mt-2 text-sm font-semibold text-gray-500">
-                                        720 &times; 480 px
-                                    </p>
+                                    <path
+                                        d="M28 92 A62 62 0 0 1 152 92"
+                                        stroke="#f9a8d4"
+                                        stroke-width="8"
+                                        stroke-linecap="round"
+                                    />
+                                    <path
+                                        d="M38 92 A52 52 0 0 1 142 92"
+                                        stroke="#fde68a"
+                                        stroke-width="8"
+                                        stroke-linecap="round"
+                                    />
+                                    <path
+                                        d="M48 92 A42 42 0 0 1 132 92"
+                                        stroke="#bbf7d0"
+                                        stroke-width="8"
+                                        stroke-linecap="round"
+                                    />
+                                    <path
+                                        d="M58 92 A32 32 0 0 1 122 92"
+                                        stroke="#7dd3fc"
+                                        stroke-width="8"
+                                        stroke-linecap="round"
+                                    />
+                                    <path
+                                        d="M16 94c-7 0-12-5-12-11s5-11 11-11c1-9 9-16 18-16 10 0 18 7 19 17 6 1 10 5 10 11 0 6-5 10-11 10H16Z"
+                                        fill="#ffffff"
+                                    />
+                                    <circle cx="29" cy="80" r="1.8" fill="#334155" />
+                                    <circle cx="40" cy="80" r="1.8" fill="#334155" />
+                                    <path
+                                        d="M31 84c1.5 2 5.5 2 7 0"
+                                        stroke="#334155"
+                                        stroke-width="1.8"
+                                        stroke-linecap="round"
+                                    />
+                                </svg>
+
+                                <div
+                                    class="relative z-10 aspect-[3/2] w-full overflow-hidden rounded-3xl shadow-xl shadow-sky-900/10"
+                                >
+                                    <img
+                                        src="/images/hero-baby-spa.jpg"
+                                        alt="Terapis Aurora Mom, Kids & Baby Spa sedang memberikan pijat bayi lembut"
+                                        class="h-full w-full object-cover object-center"
+                                        loading="eager"
+                                        decoding="async"
+                                    />
                                 </div>
 
                                 <!-- Floating card 1: 100% Aman -->
                                 <div
-                                    class="pointer-events-none absolute -left-4 -top-4 -rotate-3 sm:-left-7 sm:-top-5"
+                                    class="pointer-events-none absolute -left-2 -top-3 z-20 -rotate-3 sm:-left-7 sm:-top-5"
                                 >
                                     <div
-                                        class="animate-float-slow flex items-center gap-2.5 rounded-2xl border border-white/80 bg-white/45 px-3.5 py-2.5 shadow-lg shadow-slate-900/10 backdrop-blur-md"
+                                        class="animate-float-slow flex items-center gap-2 rounded-xl border border-white/80 bg-white/65 px-2.5 py-2 shadow-lg shadow-slate-900/10 backdrop-blur-md sm:gap-2.5 sm:rounded-2xl sm:bg-white/55 sm:px-3.5 sm:py-2.5"
                                     >
                                         <div
-                                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-100/90 text-[#0277b6]"
+                                            class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-100/90 text-[#0277b6] sm:h-9 sm:w-9 sm:rounded-xl"
                                         >
-                                            <ShieldCheck class="h-5 w-5" aria-hidden="true" />
+                                            <ShieldCheck class="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
                                         </div>
                                         <div class="leading-tight">
-                                            <p class="text-xs font-extrabold text-slate-800 sm:text-sm">
+                                            <p class="text-[11px] font-extrabold text-slate-800 sm:text-sm">
                                                 100% Aman
                                             </p>
-                                            <p class="text-[11px] font-medium text-slate-600">
+                                            <p class="text-[10px] font-medium text-slate-600 sm:text-[11px]">
                                                 Produk organik
                                             </p>
                                         </div>
@@ -242,20 +369,19 @@ const scrollToTop = () => {
 
                                 <!-- Floating card 2: Rating -->
                                 <div
-                                    class="pointer-events-none absolute -left-4 bottom-6 -rotate-1 sm:-left-7 sm:bottom-8"
+                                    class="pointer-events-none absolute -left-2 bottom-4 z-20 -rotate-1 sm:-left-7 sm:bottom-8"
                                 >
                                     <div
-                                        class="animate-float-medium rounded-2xl border border-white/80 bg-white/45 px-3.5 py-2.5 shadow-lg shadow-slate-900/10 backdrop-blur-md"
+                                        class="animate-float-medium rounded-xl border border-white/80 bg-white/65 px-2.5 py-2 shadow-lg shadow-slate-900/10 backdrop-blur-md sm:rounded-2xl sm:bg-white/55 sm:px-3.5 sm:py-2.5"
                                     >
                                         <div class="flex items-center gap-0.5">
-                                            <Star
+                                            <CuteStarIcon
                                                 v-for="n in 5"
                                                 :key="n"
-                                                class="h-3.5 w-3.5 fill-amber-400 text-amber-400"
-                                                aria-hidden="true"
+                                                class="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
                                             />
                                         </div>
-                                        <p class="mt-1 text-xs font-bold text-slate-700">
+                                        <p class="mt-1 text-[11px] font-bold text-slate-700 sm:text-xs">
                                             4.9 / 5.0 Rating
                                         </p>
                                     </div>
@@ -263,21 +389,21 @@ const scrollToTop = () => {
 
                                 <!-- Floating card 3: Terapis Ahli -->
                                 <div
-                                    class="pointer-events-none absolute -bottom-4 -right-3 rotate-2 sm:-bottom-5 sm:-right-4"
+                                    class="pointer-events-none absolute -bottom-3 -right-2 z-20 rotate-2 sm:-bottom-5 sm:-right-4"
                                 >
                                     <div
-                                        class="animate-float-slow-delayed flex items-center gap-2.5 rounded-2xl border border-white/80 bg-white/45 px-3.5 py-2.5 shadow-lg shadow-slate-900/10 backdrop-blur-md"
+                                        class="animate-float-slow-delayed flex items-center gap-2 rounded-xl border border-white/80 bg-white/65 px-2.5 py-2 shadow-lg shadow-slate-900/10 backdrop-blur-md sm:gap-2.5 sm:rounded-2xl sm:bg-white/55 sm:px-3.5 sm:py-2.5"
                                     >
                                         <div
-                                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-100/90 text-rose-600"
+                                            class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-rose-100/90 text-rose-600 sm:h-9 sm:w-9 sm:rounded-xl"
                                         >
-                                            <Award class="h-5 w-5" aria-hidden="true" />
+                                            <Award class="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
                                         </div>
                                         <div class="leading-tight">
-                                            <p class="text-xs font-extrabold text-slate-800 sm:text-sm">
+                                            <p class="text-[11px] font-extrabold text-slate-800 sm:text-sm">
                                                 Terapis Ahli
                                             </p>
-                                            <p class="text-[11px] font-medium text-slate-600">
+                                            <p class="text-[10px] font-medium text-slate-600 sm:text-[11px]">
                                                 Bersertifikat
                                             </p>
                                         </div>
@@ -288,21 +414,39 @@ const scrollToTop = () => {
                     </div>
                 </div>
 
-                <div class="pb-5 pt-2 text-center">
+                <div class="relative z-20 pb-5 pt-4 text-center sm:pb-7 sm:pt-2">
                     <button
                         type="button"
                         class="animate-float-scroll inline-flex flex-col items-center gap-1 text-[11px] font-bold uppercase tracking-widest transition-colors duration-300 hover:text-sky-400 focus:outline-none"
-                        :class="hasScrolled ? 'text-sky-400' : 'text-slate-400'"
+                        :class="hasScrolled ? 'text-sky-400' : 'text-slate-500/80'"
                         @click="scrollToSection('lokasi')"
                     >
                         <span>Scroll</span>
                         <ArrowDown class="h-4 w-4" aria-hidden="true" />
                     </button>
                 </div>
+
+                <!-- Fluffy white clouds bottom divider matching reference -->
+                <svg
+                    class="hero-clouds pointer-events-none absolute inset-x-0 bottom-0 z-10 h-14 w-full sm:h-24 lg:h-32"
+                    viewBox="0 0 1440 160"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                >
+                    <path
+                        d="M0,120 C55,70 130,65 185,105 C235,55 325,58 370,108 C425,78 495,88 535,124 C605,98 680,104 735,130 C810,96 905,98 965,126 C1030,72 1125,68 1190,106 C1255,45 1365,40 1440,88 L1440,160 L0,160 Z"
+                        fill="#ffffff"
+                        fill-opacity="0.65"
+                    />
+                    <path
+                        d="M0,136 C65,92 155,88 215,126 C270,84 360,92 415,132 C475,106 550,115 600,142 C670,122 755,125 815,144 C885,116 975,118 1035,140 C1100,92 1195,88 1265,122 C1330,68 1400,72 1440,105 L1440,160 L0,160 Z"
+                        fill="#ffffff"
+                    />
+                </svg>
             </section>
 
-            <section id="lokasi" class="border-t border-sky-100/70 bg-[#f8fbff] py-16 lg:py-20">
-                <div class="mx-auto max-w-7xl px-6 sm:px-10 lg:px-14">
+            <section id="lokasi" class="bg-gradient-to-b from-white via-[#f8fbff] to-[#f8fbff] py-12 font-nunito sm:py-16 lg:py-20">
+                <div class="mx-auto max-w-7xl px-5 sm:px-10 lg:px-14">
                     <div class="mx-auto max-w-xl text-center">
                         <span
                             class="inline-flex items-center gap-1.5 rounded-full bg-sky-100/80 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0277b6]"
@@ -311,20 +455,20 @@ const scrollToTop = () => {
                             Lokasi Kami
                         </span>
                         <h2
-                            class="mt-4 font-hero text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl"
+                            class="mt-4 font-heading text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl"
                         >
-                            Lokasi <span class="text-[#0277b6]">Aurora Baby Spa</span>
+                            Lokasi <span class="text-[#1b75bc]">Aurora Baby Spa</span>
                         </h2>
-                        <p class="mt-3 text-sm leading-relaxed text-slate-500 sm:text-base">
+                        <p class="mt-3 font-nunito text-sm leading-relaxed text-slate-500 sm:text-base">
                             Kami berlokasi strategis dan mudah dijangkau. Jangan ragu untuk
                             menghubungi kami kapan saja.
                         </p>
                     </div>
 
-                    <div class="mt-12 grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
-                        <div class="flex flex-col gap-5 lg:col-span-5">
+                    <div class="mt-8 grid items-stretch gap-5 sm:mt-12 sm:gap-6 lg:grid-cols-12 lg:gap-8">
+                        <div class="flex flex-col gap-4 sm:gap-5 lg:col-span-5">
                             <div
-                                class="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm shadow-sky-900/5"
+                                class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm shadow-sky-900/5 sm:p-6"
                             >
                                 <div class="flex items-center gap-3.5">
                                     <div
@@ -332,18 +476,18 @@ const scrollToTop = () => {
                                     >
                                         <MapPin class="h-5 w-5" aria-hidden="true" />
                                     </div>
-                                    <h3 class="font-hero text-base font-bold text-slate-800">
+                                    <h3 class="font-heading text-lg font-semibold text-[#1b75bc]">
                                         Lokasi Kami
                                     </h3>
                                 </div>
-                                <p class="mt-4 text-sm leading-relaxed text-slate-600">
+                                <p class="mt-3.5 font-nunito text-sm leading-relaxed text-slate-600 sm:mt-4">
                                     Jl. Sam Ratulangi No. 25, Gedong Air<br />
                                     Kec. Tanjung Karang Barat, Kota Bandar Lampung, Lampung 35151
                                 </p>
                             </div>
 
                             <div
-                                class="flex flex-1 flex-col justify-between rounded-2xl border border-slate-100 bg-white p-6 shadow-sm shadow-sky-900/5"
+                                class="flex flex-1 flex-col justify-between rounded-2xl border border-slate-100 bg-white p-5 shadow-sm shadow-sky-900/5 sm:p-6"
                             >
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex items-center gap-3.5">
@@ -352,7 +496,7 @@ const scrollToTop = () => {
                                         >
                                             <Clock class="h-5 w-5" aria-hidden="true" />
                                         </div>
-                                        <h3 class="font-hero text-base font-bold text-slate-800">
+                                        <h3 class="font-heading text-lg font-semibold text-[#1b75bc]">
                                             Jam Operasional
                                         </h3>
                                     </div>
@@ -365,7 +509,7 @@ const scrollToTop = () => {
                                     </span>
                                 </div>
 
-                                <div class="mt-6 flex items-center justify-between text-sm">
+                                <div class="mt-5 flex items-center justify-between text-sm sm:mt-6">
                                     <span class="font-medium text-slate-600">Senin - Minggu</span>
                                     <span class="font-bold text-[#0277b6]">08:00 - 20:00</span>
                                 </div>
@@ -377,7 +521,7 @@ const scrollToTop = () => {
                         >
                             <iframe
                                 :src="googleMapsEmbedUrl"
-                                class="h-full min-h-[300px] w-full border-0 sm:min-h-[340px]"
+                                class="h-full min-h-[260px] w-full border-0 sm:min-h-[340px]"
                                 loading="lazy"
                                 allowfullscreen
                                 referrerpolicy="no-referrer-when-downgrade"
@@ -389,15 +533,13 @@ const scrollToTop = () => {
             </section>
         </main>
 
-        <footer class="bg-[#252f3f] text-slate-400">
+        <footer class="bg-[#252f3f] font-nunito text-slate-400">
             <div
-                class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-7 sm:flex-row sm:px-10 lg:px-14"
+                class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-5 py-8 sm:px-10 lg:flex-row lg:gap-6 lg:px-14 lg:py-7"
             >
-                <p class="text-center text-xs sm:text-left sm:text-[13px]">
-                    &copy; {{ currentYear }} Aurora Baby Spa. Semua hak dilindungi.
-                </p>
-
-                <div class="flex items-center gap-6 text-xs sm:text-[13px]">
+                <div
+                    class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-nunito text-xs font-medium lg:order-2 sm:text-[13px]"
+                >
                     <button
                         type="button"
                         class="transition hover:text-slate-200 focus:outline-none"
@@ -412,11 +554,11 @@ const scrollToTop = () => {
                     </button>
                 </div>
 
-                <div class="flex items-center gap-3">
+                <div class="flex flex-col items-center gap-2.5 sm:flex-row sm:gap-3 lg:order-3">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         Sosial Media
                     </span>
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2.5 sm:gap-2">
                         <a
                             href="https://www.instagram.com/aurorababymomspabdl?avpt=OHNmbDhneWdnM3h5"
                             aria-label="Instagram Aurora Baby Spa"
@@ -448,10 +590,16 @@ const scrollToTop = () => {
                         </a>
                     </div>
                 </div>
+
+                <p
+                    class="w-full border-t border-slate-700/60 pt-4 text-center font-nunito text-xs font-medium lg:order-1 lg:w-auto lg:border-0 lg:pt-0 lg:text-left sm:text-[13px]"
+                >
+                    &copy; {{ currentYear }} Aurora Baby Spa. Semua hak dilindungi.
+                </p>
             </div>
         </footer>
 
-        <div class="fixed bottom-5 right-5 z-40 flex flex-col items-center gap-3 sm:bottom-6 sm:right-6">
+        <div class="fixed bottom-4 right-4 z-40 flex flex-col items-center gap-2.5 sm:bottom-6 sm:right-6 sm:gap-3">
             <Transition
                 enter-active-class="transition duration-300 ease-out"
                 enter-from-class="translate-y-2 opacity-0"
@@ -464,10 +612,10 @@ const scrollToTop = () => {
                     v-if="showBackToTop"
                     type="button"
                     aria-label="Kembali ke atas"
-                    class="flex h-11 w-11 items-center justify-center rounded-full border border-sky-200 bg-white/95 text-[#0277b6] shadow-md shadow-sky-900/10 backdrop-blur-sm transition hover:scale-105 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2"
+                    class="flex h-10 w-10 items-center justify-center rounded-full border border-sky-200 bg-white/95 text-[#0277b6] shadow-md shadow-sky-900/10 backdrop-blur-sm transition hover:scale-105 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2 sm:h-11 sm:w-11"
                     @click="scrollToTop"
                 >
-                    <ArrowUp class="h-5 w-5" aria-hidden="true" />
+                    <ArrowUp class="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
                 </button>
             </Transition>
 
@@ -476,10 +624,10 @@ const scrollToTop = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Hubungi Admin via WhatsApp"
-                class="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#25D366] to-[#128C7E] text-white shadow-lg shadow-emerald-500/30 ring-4 ring-emerald-500/15 transition duration-200 hover:scale-105 hover:shadow-xl hover:shadow-emerald-500/35 focus:outline-none focus:ring-4 focus:ring-emerald-300"
+                class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#25D366] to-[#128C7E] text-white shadow-lg shadow-emerald-500/30 ring-4 ring-emerald-500/15 transition duration-200 hover:scale-105 hover:shadow-xl hover:shadow-emerald-500/35 focus:outline-none focus:ring-4 focus:ring-emerald-300 sm:h-14 sm:w-14"
             >
                 <svg
-                    class="h-7 w-7 fill-current"
+                    class="h-6 w-6 fill-current sm:h-7 sm:w-7"
                     viewBox="0 0 24 24"
                     aria-hidden="true"
                 >
@@ -494,10 +642,17 @@ const scrollToTop = () => {
 
 <style scoped>
 .hero-backdrop {
-    background:
-        radial-gradient(circle at 12% 18%, rgba(224, 242, 254, 0.7) 0%, rgba(224, 242, 254, 0) 48%),
-        radial-gradient(circle at 86% 78%, rgba(254, 205, 211, 0.45) 0%, rgba(254, 205, 211, 0) 46%),
-        #f8fbff;
+    background: linear-gradient(
+        180deg,
+        #8fd1f8 0%,
+        #b5e1fc 45%,
+        #ccebfb 82%,
+        #d9f0fe 100%
+    );
+}
+
+.hero-clouds {
+    filter: drop-shadow(0 -6px 18px rgba(27, 117, 188, 0.08));
 }
 
 @keyframes float-gentle {
