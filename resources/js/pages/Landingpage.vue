@@ -88,7 +88,7 @@ const scrollToTop = () => {
             >
                 <Link
                     :href="route('home')"
-                    class="flex items-center gap-2 focus:outline-none sm:gap-2.5 md:justify-self-start"
+                    class="flex items-center gap-1.5 focus:outline-none sm:gap-2 md:justify-self-start"
                     @click="isMobileMenuOpen = false"
                 >
                     <img
@@ -98,12 +98,12 @@ const scrollToTop = () => {
                     />
                     <div class="flex flex-col justify-center">
                         <span
-                            class="block font-aurora text-xl font-normal leading-none tracking-wide text-[#1b75bc] sm:text-2xl"
+                            class="block font-aurora text-xl font-normal leading-[0.88] tracking-wide text-[#1b75bc] sm:text-2xl"
                         >
                             Aurora
                         </span>
                         <span
-                            class="mt-0.5 block font-aurora text-[11px] font-normal leading-tight tracking-wide text-[#c9427b] sm:text-xs"
+                            class="block font-aurora text-[11px] font-normal leading-none tracking-wide text-[#c9427b] sm:text-xs"
                         >
                             Mom, Kids &amp; Baby Spa Lampung
                         </span>
