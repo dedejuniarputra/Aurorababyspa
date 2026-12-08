@@ -5,8 +5,15 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        <meta name="theme-color" content="#0284c7">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="default">
+        <meta name="apple-mobile-web-app-title" content="Aurora Spa">
+        @if(auth()->check() && ! request()->routeIs('home'))
+            <link rel="manifest" href="/manifest.webmanifest">
+        @endif
         <link rel="icon" type="image/png" href="{{ asset('images/aurora-icon.png') }}?v=2">
-        <link rel="apple-touch-icon" href="{{ asset('images/aurora-icon.png') }}?v=2">
+        <link rel="apple-touch-icon" href="{{ asset('images/pwa-icon-192.png') }}">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">

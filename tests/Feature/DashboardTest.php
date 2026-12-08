@@ -59,4 +59,31 @@ class DashboardTest extends TestCase
         $this->actingAs($admin)->get('/login')
             ->assertRedirect(route('admin.dashboard', absolute: false));
     }
+
+    public function test_pwa_manifest_and_start_url_are_scoped_to_authenticated_app_pages(): void
+    {
+        $user = User::factory()->create();
+        $admin = User::factory()->admin()->create();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('manifest.webmanifest');
+
+        $this->get('/app')->assertRedirect('/login');
+
+        $this->actingAs($user)->get('/')
+            ->assertOk()
+            ->assertDontSee('manifest.webmanifest');
+
+        $this->actingAs($user)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('manifest.webmanifest');
+
+        $this->actingAs($admin)->get('/admin/dashboard')
+            ->assertOk()
+            ->assertSee('manifest.webmanifest');
+
+        $this->actingAs($user)->get('/app')->assertRedirect('/dashboard');
+        $this->actingAs($admin)->get('/app')->assertRedirect('/admin/dashboard');
+    }
 }

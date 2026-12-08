@@ -73,3 +73,9 @@ router.on('success', (event) => {
 
 // This will set light / dark mode on page load...
 initializeTheme();
+
+if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]')) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}
