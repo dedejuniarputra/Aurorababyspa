@@ -212,10 +212,10 @@ const scrollToTop = () => {
         <main>
             <section
                 id="beranda"
-                class="hero-backdrop relative flex min-h-dvh flex-col justify-between overflow-hidden pt-20 sm:pt-24"
+                class="hero-backdrop relative flex min-h-dvh flex-col justify-between overflow-hidden pt-16 sm:pt-24"
             >
                 <div
-                    class="relative z-20 mx-auto flex w-full max-w-7xl flex-1 items-center px-5 py-5 sm:px-10 sm:py-6 lg:px-14"
+                    class="relative z-20 mx-auto flex w-full max-w-7xl flex-1 items-start px-5 pb-6 pt-5 sm:px-10 sm:py-6 lg:items-center lg:px-14"
                 >
                     <div class="grid w-full items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-12">
                         <div class="lg:col-span-6">
@@ -231,54 +231,54 @@ const scrollToTop = () => {
                                 lembut oleh terapis bersertifikat.
                             </p>
 
-                            <div class="mt-6 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-3.5">
+                            <div class="mt-6 flex flex-nowrap items-center gap-2 sm:mt-7 sm:gap-3.5">
                                 <Link
                                     :href="dashboardUrl || route('login')"
-                                    class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#e25d88] px-4 py-2.5 font-nunito text-[13px] font-bold text-white shadow-sm shadow-rose-900/10 transition duration-200 hover:bg-[#d14c78] focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2 sm:gap-2 sm:px-6 sm:py-3 sm:text-sm"
+                                    class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#e25d88] px-3 py-2 font-nunito text-[11.5px] font-bold text-white shadow-sm shadow-rose-900/10 transition duration-200 hover:bg-[#d14c78] focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2 sm:gap-2 sm:px-6 sm:py-3 sm:text-sm"
                                 >
-                                    <CalendarCheck class="h-4 w-4 shrink-0" aria-hidden="true" />
+                                    <CalendarCheck class="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
                                     <span>Booking Sekarang</span>
                                 </Link>
 
                                 <button
                                     type="button"
-                                    class="group inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#ebc2d1] bg-white/85 px-4 py-2.5 font-nunito text-[13px] font-semibold text-[#b8436e] shadow-sm backdrop-blur-sm transition duration-200 hover:border-[#dea6ba] hover:bg-white focus:outline-none focus:ring-2 focus:ring-rose-200 focus:ring-offset-2 sm:gap-2 sm:px-6 sm:py-3 sm:text-sm"
+                                    class="group inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#ebc2d1] bg-white/85 px-3 py-2 font-nunito text-[11.5px] font-semibold text-[#b8436e] shadow-sm backdrop-blur-sm transition duration-200 hover:border-[#dea6ba] hover:bg-white focus:outline-none focus:ring-2 focus:ring-rose-200 focus:ring-offset-2 sm:gap-2 sm:px-6 sm:py-3 sm:text-sm"
                                     @click="scrollToSection('lokasi')"
                                 >
                                     <span>Lihat Lokasi</span>
-                                    <ArrowRight class="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+                                    <ArrowRight class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 sm:h-4 sm:w-4" aria-hidden="true" />
                                 </button>
                             </div>
 
-                            <div class="mt-6 flex flex-wrap items-start gap-x-5 gap-y-3 font-nunito sm:mt-9 sm:gap-10">
+                            <div class="mt-6 flex flex-nowrap items-start justify-between gap-2 font-nunito sm:mt-9 sm:justify-start sm:gap-10">
                                 <div>
-                                    <p class="text-2xl font-extrabold tracking-tight text-[#0f2342] sm:text-[34px]">
+                                    <p class="text-xl font-extrabold tracking-tight text-[#0f2342] sm:text-[34px]">
                                         100+
                                     </p>
-                                    <p class="mt-0.5 text-[11px] font-bold leading-snug text-[#c94270] sm:mt-1 sm:text-sm">
+                                    <p class="mt-0.5 whitespace-nowrap text-[10px] font-bold leading-snug text-[#c94270] sm:mt-1 sm:text-sm">
                                         Costumer Kami
                                     </p>
                                 </div>
                                 <div>
-                                    <p class="text-2xl font-extrabold tracking-tight text-[#0f2342] sm:text-[34px]">
+                                    <p class="text-xl font-extrabold tracking-tight text-[#0f2342] sm:text-[34px]">
                                         6+
                                     </p>
-                                    <p class="mt-0.5 text-[11px] font-bold leading-snug text-[#c94270] sm:mt-1 sm:text-sm">
+                                    <p class="mt-0.5 whitespace-nowrap text-[10px] font-bold leading-snug text-[#c94270] sm:mt-1 sm:text-sm">
                                         Tahun Berpengalaman
                                     </p>
                                 </div>
                                 <div>
-                                    <p class="text-2xl font-extrabold tracking-tight text-[#0f2342] sm:text-[34px]">
+                                    <p class="text-xl font-extrabold tracking-tight text-[#0f2342] sm:text-[34px]">
                                         10+
                                     </p>
-                                    <p class="mt-0.5 text-[11px] font-bold leading-snug text-[#c94270] sm:mt-1 sm:text-sm">
+                                    <p class="mt-0.5 whitespace-nowrap text-[10px] font-bold leading-snug text-[#c94270] sm:mt-1 sm:text-sm">
                                         Layanan Tersedia
                                     </p>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="mt-4 px-2 sm:mt-12 sm:px-4 lg:col-span-6 lg:mt-0 lg:px-0">
+                        <div class="mt-12 px-2 sm:mt-16 sm:px-4 lg:col-span-6 lg:mt-0 lg:px-0">
                             <div class="relative mx-auto max-w-[540px] lg:ml-auto lg:mr-4">
                                 <!-- Pastel rainbow & smiling cloud decoration at top-right corner -->
                                 <svg
@@ -530,7 +530,7 @@ const scrollToTop = () => {
 
         <footer class="bg-[#252f3f] font-nunito text-slate-400">
             <div
-                class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-5 py-8 sm:px-10 lg:flex-row lg:gap-6 lg:px-14 lg:py-7"
+                class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-5 pb-16 pt-8 sm:px-10 sm:py-8 lg:flex-row lg:gap-6 lg:px-14 lg:py-7"
             >
                 <div
                     class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-nunito text-xs font-medium lg:order-2 sm:text-[13px]"
@@ -594,7 +594,7 @@ const scrollToTop = () => {
             </div>
         </footer>
 
-        <div class="fixed bottom-4 right-4 z-40 flex flex-col items-center gap-2.5 sm:bottom-6 sm:right-6 sm:gap-3">
+        <div class="fixed bottom-3 right-3 z-40 flex flex-col items-center gap-2 sm:bottom-6 sm:right-6 sm:gap-3">
             <Transition
                 enter-active-class="transition duration-300 ease-out"
                 enter-from-class="translate-y-2 opacity-0"
@@ -607,7 +607,7 @@ const scrollToTop = () => {
                     v-if="showBackToTop"
                     type="button"
                     aria-label="Kembali ke atas"
-                    class="flex h-10 w-10 items-center justify-center rounded-full border border-sky-200 bg-white/95 text-[#0277b6] shadow-md shadow-sky-900/10 backdrop-blur-sm transition hover:scale-105 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2 sm:h-11 sm:w-11"
+                    class="flex h-9 w-9 items-center justify-center rounded-full border border-sky-200 bg-white/95 text-[#0277b6] shadow-md shadow-sky-900/10 backdrop-blur-sm transition hover:scale-105 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2 sm:h-11 sm:w-11"
                     @click="scrollToTop"
                 >
                     <ArrowUp class="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
@@ -619,10 +619,10 @@ const scrollToTop = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Hubungi Admin via WhatsApp"
-                class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#25D366] to-[#128C7E] text-white shadow-lg shadow-emerald-500/30 ring-4 ring-emerald-500/15 transition duration-200 hover:scale-105 hover:shadow-xl hover:shadow-emerald-500/35 focus:outline-none focus:ring-4 focus:ring-emerald-300 sm:h-14 sm:w-14"
+                class="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#25D366] to-[#128C7E] text-white shadow-md shadow-emerald-500/25 ring-2 ring-emerald-500/15 transition duration-200 hover:scale-105 hover:shadow-xl hover:shadow-emerald-500/35 focus:outline-none focus:ring-4 focus:ring-emerald-300 sm:h-14 sm:w-14 sm:shadow-lg sm:shadow-emerald-500/30 sm:ring-4"
             >
                 <svg
-                    class="h-6 w-6 fill-current sm:h-7 sm:w-7"
+                    class="h-5 w-5 fill-current sm:h-7 sm:w-7"
                     viewBox="0 0 24 24"
                     aria-hidden="true"
                 >
