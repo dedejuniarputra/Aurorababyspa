@@ -55,7 +55,7 @@ const selectedTreatment = ref<TreatmentItem | null>(null);
 <template>
     <section id="layanan" class="layanan-backdrop scroll-mt-16 py-10 font-nunito sm:py-12 lg:py-14">
         <div class="mx-auto max-w-7xl px-4 sm:px-10 lg:px-14">
-            <div class="mx-auto max-w-xl text-center">
+            <div data-gsap="layanan-header" class="mx-auto max-w-xl text-center">
                 <span
                     class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#c94270]"
                 >
@@ -73,7 +73,7 @@ const selectedTreatment = ref<TreatmentItem | null>(null);
                 </p>
             </div>
 
-            <div class="mt-6 rounded-2xl border border-sky-100/90 bg-white p-3 shadow-[0_6px_18px_-6px_rgba(27,117,188,0.1)] sm:mt-7 sm:p-3.5">
+            <div data-gsap="layanan-filter" class="mt-6 rounded-2xl border border-sky-100/90 bg-white p-3 shadow-[0_6px_18px_-6px_rgba(27,117,188,0.1)] sm:mt-7 sm:p-3.5">
                 <div class="grid gap-2.5 sm:grid-cols-12 sm:items-center sm:gap-3">
                     <div class="relative sm:col-span-5">
                         <Search
@@ -154,6 +154,7 @@ const selectedTreatment = ref<TreatmentItem | null>(null);
                 <article
                     v-for="treatment in filteredTreatments"
                     :key="treatment.id"
+                    data-gsap="layanan-card"
                     class="flex flex-col overflow-hidden rounded-xl border border-sky-100/90 bg-white shadow-[0_6px_18px_-6px_rgba(27,117,188,0.12)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-6px_rgba(27,117,188,0.18)] sm:rounded-2xl"
                 >
                     <div class="p-2 pb-0 sm:p-3 sm:pb-0">

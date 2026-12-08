@@ -2,7 +2,10 @@
 import CuteStarIcon from '@/components/CuteStarIcon.vue';
 import LayananIcon from '@/components/LayananIcon.vue';
 import LayananPage from '@/pages/Layanan/layananpage.vue';
+import TestimoniPage from '@/pages/Testimoni/testimonipage.vue';
 import { Head, Link } from '@inertiajs/vue3';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
     ArrowDown,
     ArrowRight,
@@ -16,6 +19,7 @@ import {
     Mail,
     MapPin,
     Menu,
+    MessageCircle,
     ShieldCheck,
     X,
 } from 'lucide-vue-next';
@@ -28,16 +32,21 @@ defineProps<{
 const navItems = [
     { id: 'beranda', label: 'Beranda', icon: Home },
     { id: 'layanan', label: 'Layanan', icon: LayananIcon },
+    { id: 'testimoni', label: 'Testimoni', icon: MessageCircle },
     { id: 'lokasi', label: 'Lokasi', icon: MapPin },
 ] as const;
 
 type NavSectionId = (typeof navItems)[number]['id'];
 
+const pageRoot = ref<HTMLElement | null>(null);
 const activeSection = ref<NavSectionId>('beranda');
 const isMobileMenuOpen = ref(false);
 const hasScrolled = ref(false);
 const showBackToTop = ref(false);
 const currentYear = new Date().getFullYear();
+let gsapCtx: gsap.Context | null = null;
+
+gsap.registerPlugin(ScrollTrigger);
 
 const whatsappMessage =
     'Hi admin, saya ingin bertanya & booking jadwal layanan Treatment di Outlet Aurora';
@@ -52,11 +61,14 @@ const handleScroll = () => {
     showBackToTop.value = window.scrollY > 150;
 
     const lokasiEl = document.getElementById('lokasi');
+    const testimoniEl = document.getElementById('testimoni');
     const layananEl = document.getElementById('layanan');
     const threshold = window.innerHeight * 0.45;
 
     if (lokasiEl && lokasiEl.getBoundingClientRect().top <= threshold) {
         activeSection.value = 'lokasi';
+    } else if (testimoniEl && testimoniEl.getBoundingClientRect().top <= threshold) {
+        activeSection.value = 'testimoni';
     } else if (layananEl && layananEl.getBoundingClientRect().top <= threshold) {
         activeSection.value = 'layanan';
     } else {
@@ -67,10 +79,117 @@ const handleScroll = () => {
 onMounted(() => {
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
+
+    gsapCtx = gsap.context(() => {
+        gsap.timeline({ defaults: { ease: 'power3.out' } })
+            .from('[data-gsap="hero-item"]', {
+                y: 22,
+                opacity: 0,
+                duration: 0.65,
+                stagger: 0.1,
+                clearProps: 'transform,opacity',
+            })
+            .from(
+                '[data-gsap="hero-visual"]',
+                {
+                    y: 24,
+                    scale: 0.97,
+                    opacity: 0,
+                    duration: 0.75,
+                    clearProps: 'transform,opacity',
+                },
+                '-=0.45',
+            );
+
+        gsap.from('[data-gsap="layanan-header"], [data-gsap="layanan-filter"]', {
+            y: 22,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.1,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+                trigger: '#layanan',
+                start: 'top 84%',
+                once: true,
+            },
+        });
+
+        gsap.from('[data-gsap="layanan-card"]', {
+            y: 24,
+            opacity: 0,
+            duration: 0.55,
+            stagger: 0.06,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+                trigger: '[data-gsap="layanan-card"]',
+                start: 'top 88%',
+                once: true,
+            },
+        });
+
+        gsap.from('[data-gsap="testimoni-header"], [data-gsap="testimoni-marquee"]', {
+            y: 22,
+            opacity: 0,
+            duration: 0.65,
+            stagger: 0.12,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+                trigger: '#testimoni',
+                start: 'top 84%',
+                once: true,
+            },
+        });
+
+        gsap.from('[data-gsap="lokasi-header"]', {
+            y: 22,
+            opacity: 0,
+            duration: 0.6,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+                trigger: '#lokasi',
+                start: 'top 84%',
+                once: true,
+            },
+        });
+
+        gsap.from('[data-gsap="lokasi-card"]', {
+            y: 24,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.12,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+                trigger: '[data-gsap="lokasi-card"]',
+                start: 'top 78%',
+                once: true,
+            },
+        });
+
+        gsap.from('[data-gsap="lokasi-map"]', {
+            y: 24,
+            scale: 0.98,
+            opacity: 0,
+            duration: 0.7,
+            delay: 0.15,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+                trigger: '[data-gsap="lokasi-map"]',
+                start: 'top 78%',
+                once: true,
+            },
+        });
+    }, pageRoot.value ?? undefined);
 });
 
 onUnmounted(() => {
     window.removeEventListener('scroll', handleScroll);
+    gsapCtx?.revert();
 });
 
 const scrollToSection = (section: NavSectionId) => {
@@ -89,7 +208,7 @@ const scrollToTop = () => {
 <template>
     <Head title="Aurora Mom, Kids & Baby Spa Lampung" />
 
-    <div class="min-h-screen bg-white font-nunito text-slate-800">
+    <div ref="pageRoot" class="min-h-screen bg-white font-nunito text-slate-800">
         <header
             class="fixed inset-x-0 top-0 z-30 transition-all duration-300"
             :class="
@@ -220,18 +339,19 @@ const scrollToTop = () => {
                     <div class="grid w-full items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-12">
                         <div class="lg:col-span-6">
                             <h1
+                                data-gsap="hero-item"
                                 class="max-w-[560px] font-heading text-[28px] font-semibold leading-[1.24] tracking-tight text-[#0f2342] sm:text-4xl lg:text-5xl lg:leading-[1.18]"
                             >
                                 Sentuhan Penuh Kasih untuk Bunda dan Si Kecil
                             </h1>
 
-                            <p class="mt-3.5 max-w-[510px] text-sm font-semibold leading-[1.7] text-[#1d3b58] sm:mt-4 sm:text-base sm:leading-[1.75]">
+                            <p data-gsap="hero-item" class="mt-3.5 max-w-[510px] text-sm font-semibold leading-[1.7] text-[#1d3b58] sm:mt-4 sm:text-base sm:leading-[1.75]">
                                 Hadirkan momen nyaman bersama Aurora. Mulai dari pijat bayi, perawatan
                                 anak, hingga spa relaksasi untuk Bunda, semuanya ditangani dengan
                                 lembut oleh terapis bersertifikat.
                             </p>
 
-                            <div class="mt-6 flex flex-nowrap items-center gap-2 sm:mt-7 sm:gap-3.5">
+                            <div data-gsap="hero-item" class="mt-6 flex flex-nowrap items-center gap-2 sm:mt-7 sm:gap-3.5">
                                 <Link
                                     :href="dashboardUrl || route('login')"
                                     class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#e25d88] px-3 py-2 font-nunito text-[11.5px] font-bold text-white shadow-sm shadow-rose-900/10 transition duration-200 hover:bg-[#d14c78] focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2 sm:gap-2 sm:px-6 sm:py-3 sm:text-sm"
@@ -250,7 +370,7 @@ const scrollToTop = () => {
                                 </button>
                             </div>
 
-                            <div class="mt-6 flex flex-nowrap items-start justify-between gap-2 font-nunito sm:mt-9 sm:justify-start sm:gap-10">
+                            <div data-gsap="hero-item" class="mt-6 flex flex-nowrap items-start justify-between gap-2 font-nunito sm:mt-9 sm:justify-start sm:gap-10">
                                 <div>
                                     <p class="text-xl font-extrabold tracking-tight text-[#0f2342] sm:text-[34px]">
                                         100+
@@ -278,7 +398,7 @@ const scrollToTop = () => {
                             </div>
                         </div>
 
-                        <div class="mt-12 px-2 sm:mt-16 sm:px-4 lg:col-span-6 lg:mt-0 lg:px-0">
+                        <div data-gsap="hero-visual" class="mt-12 px-2 sm:mt-16 sm:px-4 lg:col-span-6 lg:mt-0 lg:px-0">
                             <div class="relative mx-auto max-w-[540px] lg:ml-auto lg:mr-4">
                                 <!-- Pastel rainbow & smiling cloud decoration at top-right corner -->
                                 <svg
@@ -440,9 +560,11 @@ const scrollToTop = () => {
 
             <LayananPage />
 
+            <TestimoniPage />
+
             <section id="lokasi" class="scroll-mt-16 bg-gradient-to-b from-[#f3f8fe] via-[#f7fafe] to-[#f8fbff] py-12 font-nunito sm:py-16 lg:py-20">
                 <div class="mx-auto max-w-7xl px-5 sm:px-10 lg:px-14">
-                    <div class="mx-auto max-w-xl text-center">
+                    <div data-gsap="lokasi-header" class="mx-auto max-w-xl text-center">
                         <span
                             class="inline-flex items-center gap-1.5 rounded-full bg-sky-100/80 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0277b6]"
                         >
@@ -463,6 +585,7 @@ const scrollToTop = () => {
                     <div class="mt-8 grid items-stretch gap-5 sm:mt-12 sm:gap-6 lg:grid-cols-12 lg:gap-8">
                         <div class="flex flex-col gap-4 sm:gap-5 lg:col-span-5">
                             <div
+                                data-gsap="lokasi-card"
                                 class="rounded-2xl border border-sky-100/90 bg-white p-5 shadow-[0_6px_18px_-6px_rgba(27,117,188,0.1)] sm:p-6"
                             >
                                 <div class="flex items-center gap-3.5">
@@ -482,6 +605,7 @@ const scrollToTop = () => {
                             </div>
 
                             <div
+                                data-gsap="lokasi-card"
                                 class="flex flex-1 flex-col justify-between rounded-2xl border border-sky-100/90 bg-white p-5 shadow-[0_6px_18px_-6px_rgba(27,117,188,0.1)] sm:p-6"
                             >
                                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -512,6 +636,7 @@ const scrollToTop = () => {
                         </div>
 
                         <div
+                            data-gsap="lokasi-map"
                             class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm shadow-sky-900/5 lg:col-span-7"
                         >
                             <iframe

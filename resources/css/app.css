@@ -16,3 +16,23 @@
         @apply font-heading;
     }
 }
+
+@keyframes testimonial-marquee {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    100% {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+.testimonial-track {
+    animation: testimonial-marquee 56s linear infinite;
+    will-change: transform;
+}
+
+@media (hover: hover) {
+    .testimonial-marquee:hover .testimonial-track {
+        animation-play-state: paused;
+    }
+}
