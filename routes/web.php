@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\LandingpageController;
-use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -18,14 +17,10 @@ Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified', 'role:user'])->name('dashboard');
 
-Route::get('/admin/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified', 'role:admin'])->name('admin.dashboard');
-
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('dashboard', fn () => Inertia::render('Admin/Dashboard'))->name('dashboard');
+    Route::get('layanan', fn () => Inertia::render('Admin/Placeholder', ['title' => 'Manajemen Layanan']))->name('layanan');
+    Route::get('users', fn () => Inertia::render('Admin/Placeholder', ['title' => 'Manajemen User']))->name('users');
 });
 
 require __DIR__.'/auth.php';

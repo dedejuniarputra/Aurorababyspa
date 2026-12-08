@@ -86,4 +86,22 @@ class DashboardTest extends TestCase
         $this->actingAs($user)->get('/app')->assertRedirect('/dashboard');
         $this->actingAs($admin)->get('/app')->assertRedirect('/admin/dashboard');
     }
+
+    public function test_admin_pages_render_admin_inertia_components_for_admin_only(): void
+    {
+        $user = User::factory()->create();
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->get('/admin/dashboard')
+            ->assertInertia(fn ($page) => $page->component('Admin/Dashboard'));
+
+        $this->actingAs($admin)->get('/admin/layanan')
+            ->assertInertia(fn ($page) => $page->component('Admin/Placeholder')->where('title', 'Manajemen Layanan'));
+
+        $this->actingAs($admin)->get('/admin/users')
+            ->assertInertia(fn ($page) => $page->component('Admin/Placeholder')->where('title', 'Manajemen User'));
+
+        $this->actingAs($user)->get('/admin/layanan')->assertForbidden();
+        $this->actingAs($user)->get('/admin/users')->assertForbidden();
+    }
 }
