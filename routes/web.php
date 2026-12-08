@@ -13,9 +13,14 @@ Route::get('/app', function (Request $request) {
         : redirect()->route('login');
 })->name('pwa.start');
 
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified', 'role:user'])->name('dashboard');
+Route::middleware(['auth', 'verified', 'role:user'])->group(function () {
+    Route::get('/dashboard', fn () => Inertia::render('User/Dashboard'))->name('dashboard');
+    Route::prefix('user')->name('user.')->group(function () {
+        Route::get('layanan', fn () => Inertia::render('User/Dashboard', ['title' => 'Layanan']))->name('layanan');
+        Route::get('riwayat', fn () => Inertia::render('User/Placeholder', ['title' => 'Riwayat']))->name('riwayat');
+        Route::get('profile', fn () => Inertia::render('User/Placeholder', ['title' => 'Profile']))->name('profile');
+    });
+});
 
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('dashboard', fn () => Inertia::render('Admin/Dashboard'))->name('dashboard');

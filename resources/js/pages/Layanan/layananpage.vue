@@ -24,6 +24,10 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
+defineProps<{
+    embedded?: boolean;
+}>();
+
 const searchQuery = ref('');
 const selectedCategory = ref<TreatmentCategory>('all');
 const selectedAgeGroup = ref<TreatmentAgeGroup>('all');
@@ -53,9 +57,12 @@ const selectedTreatment = ref<TreatmentItem | null>(null);
 </script>
 
 <template>
-    <section id="layanan" class="layanan-backdrop scroll-mt-16 py-10 font-nunito sm:py-12 lg:py-14">
-        <div class="mx-auto max-w-7xl px-4 sm:px-10 lg:px-14">
-            <div data-gsap="layanan-header" class="mx-auto max-w-xl text-center">
+    <section
+        :id="embedded ? undefined : 'layanan'"
+        :class="embedded ? 'font-nunito' : 'layanan-backdrop scroll-mt-16 py-10 font-nunito sm:py-12 lg:py-14'"
+    >
+        <div :class="embedded ? '' : 'mx-auto max-w-7xl px-4 sm:px-10 lg:px-14'">
+            <div v-if="!embedded" data-gsap="layanan-header" class="mx-auto max-w-xl text-center">
                 <span
                     class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#c94270]"
                 >
@@ -73,7 +80,11 @@ const selectedTreatment = ref<TreatmentItem | null>(null);
                 </p>
             </div>
 
-            <div data-gsap="layanan-filter" class="mt-6 rounded-2xl border border-sky-100/90 bg-white p-3 shadow-[0_6px_18px_-6px_rgba(27,117,188,0.1)] sm:mt-7 sm:p-3.5">
+            <div
+                data-gsap="layanan-filter"
+                class="rounded-2xl border border-sky-100/90 bg-white p-3 shadow-[0_6px_18px_-6px_rgba(27,117,188,0.1)] sm:p-3.5"
+                :class="embedded ? '' : 'mt-6 sm:mt-7'"
+            >
                 <div class="grid gap-2.5 sm:grid-cols-12 sm:items-center sm:gap-3">
                     <div class="relative sm:col-span-5">
                         <Search
@@ -149,7 +160,11 @@ const selectedTreatment = ref<TreatmentItem | null>(null);
 
             <div
                 v-if="filteredTreatments.length > 0"
-                class="mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-5 lg:grid-cols-4 lg:gap-5 xl:gap-6"
+                :class="
+                    embedded
+                        ? 'mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 xl:gap-5'
+                        : 'mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-5 lg:grid-cols-4 lg:gap-5 xl:gap-6'
+                "
             >
                 <article
                     v-for="treatment in filteredTreatments"
