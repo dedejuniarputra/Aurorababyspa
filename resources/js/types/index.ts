@@ -38,7 +38,12 @@ export interface User {
     name: string;
     email: string;
     role: 'admin' | 'user';
-    avatar?: string;
+    avatar?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    child_name?: string | null;
+    child_birth_date?: string | null;
+    child_gender?: 'Laki' | 'Perempuan' | null;
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;

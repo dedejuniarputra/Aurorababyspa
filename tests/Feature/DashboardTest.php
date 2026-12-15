@@ -111,16 +111,16 @@ class DashboardTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $this->actingAs($user)->get('/dashboard')
-            ->assertInertia(fn ($page) => $page->component('User/Dashboard'));
+            ->assertInertia(fn ($page) => $page->component('User/Home'));
 
         $this->actingAs($user)->get('/user/layanan')
-            ->assertInertia(fn ($page) => $page->component('User/Dashboard')->where('title', 'Layanan'));
+            ->assertInertia(fn ($page) => $page->component('User/Layanan'));
 
         $this->actingAs($user)->get('/user/riwayat')
             ->assertInertia(fn ($page) => $page->component('User/Placeholder')->where('title', 'Riwayat'));
 
         $this->actingAs($user)->get('/user/profile')
-            ->assertInertia(fn ($page) => $page->component('User/Placeholder')->where('title', 'Profile'));
+            ->assertInertia(fn ($page) => $page->component('User/Profile'));
 
         $this->actingAs($admin)->get('/user/layanan')->assertForbidden();
         $this->actingAs($admin)->get('/user/riwayat')->assertForbidden();

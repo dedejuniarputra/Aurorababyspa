@@ -199,22 +199,22 @@ const selectedTreatment = ref<TreatmentItem | null>(null);
                             </p>
                         </div>
 
-                        <div class="mt-2.5 flex items-center justify-between gap-1 border-t border-slate-100 pt-2 sm:mt-3.5 sm:gap-2 sm:pt-3">
-                            <div class="min-w-0 leading-tight">
-                                <p class="whitespace-nowrap font-heading text-[10px] font-semibold text-emerald-600 min-[360px]:text-[11px] sm:text-base xl:text-lg">
+                        <div class="mt-2.5 flex flex-col gap-2 border-t border-slate-100 pt-2 sm:mt-3.5 sm:gap-2.5 sm:pt-3">
+                            <div class="flex flex-wrap items-baseline gap-x-1 leading-tight">
+                                <p class="whitespace-nowrap font-heading text-xs font-semibold text-emerald-600 sm:text-base xl:text-lg">
                                     {{ treatment.price }}
                                 </p>
-                                <p class="font-nunito text-[8.5px] font-semibold text-slate-400 sm:mt-0.5 sm:text-[11px]">
+                                <p class="whitespace-nowrap font-nunito text-[9.5px] font-semibold text-slate-400 sm:text-[11px]">
                                     / pertemuan
                                 </p>
                             </div>
 
                             <button
                                 type="button"
-                                class="inline-flex shrink-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-lg bg-[#e25d88] px-1.5 py-1.5 font-nunito text-[8.5px] font-bold text-white shadow-sm shadow-rose-900/10 transition duration-200 hover:bg-[#d14c78] focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2 min-[360px]:gap-1 min-[360px]:px-2.5 min-[360px]:py-1.5 min-[360px]:text-[10px] sm:gap-1.5 sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs xl:px-3.5 xl:py-2.5 xl:text-[13px]"
+                                class="inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#e25d88] px-2.5 py-1.5 font-nunito text-[10.5px] font-bold text-white shadow-sm shadow-rose-900/10 transition duration-200 hover:bg-[#d14c78] focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs xl:py-2.5 xl:text-[13px]"
                                 @click="selectedTreatment = treatment"
                             >
-                                <Eye class="h-2.5 w-2.5 shrink-0 min-[360px]:h-3 min-[360px]:w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                                <Eye class="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                                 <span>Lihat Layanan</span>
                             </button>
                         </div>

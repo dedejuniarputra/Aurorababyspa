@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LandingpageController;
+use App\Http\Controllers\User\ProfileController as UserProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -14,11 +15,12 @@ Route::get('/app', function (Request $request) {
 })->name('pwa.start');
 
 Route::middleware(['auth', 'verified', 'role:user'])->group(function () {
-    Route::get('/dashboard', fn () => Inertia::render('User/Dashboard'))->name('dashboard');
+    Route::get('/dashboard', fn () => Inertia::render('User/Home'))->name('dashboard');
     Route::prefix('user')->name('user.')->group(function () {
-        Route::get('layanan', fn () => Inertia::render('User/Dashboard', ['title' => 'Layanan']))->name('layanan');
+        Route::get('layanan', fn () => Inertia::render('User/Layanan'))->name('layanan');
         Route::get('riwayat', fn () => Inertia::render('User/Placeholder', ['title' => 'Riwayat']))->name('riwayat');
-        Route::get('profile', fn () => Inertia::render('User/Placeholder', ['title' => 'Profile']))->name('profile');
+        Route::get('profile', [UserProfileController::class, 'edit'])->name('profile');
+        Route::post('profile', [UserProfileController::class, 'update'])->name('profile.update');
     });
 });
 

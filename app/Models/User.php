@@ -26,6 +26,12 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'password',
+        'avatar',
+        'phone',
+        'address',
+        'child_name',
+        'child_birth_date',
+        'child_gender',
     ];
 
     public function isAdmin(): bool
@@ -77,6 +83,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'child_birth_date' => 'date:Y-m-d',
             'password' => 'hashed',
         ];
     }

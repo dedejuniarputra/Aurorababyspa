@@ -2,21 +2,12 @@
 import UserLayout from '@/layouts/UserLayout.vue';
 import LayananPage from '@/pages/Layanan/layananpage.vue';
 import { Head } from '@inertiajs/vue3';
-
-withDefaults(
-    defineProps<{
-        title?: string;
-    }>(),
-    {
-        title: 'Home',
-    },
-);
 </script>
 
 <template>
-    <Head :title="title" />
+    <Head title="Layanan" />
 
-    <UserLayout :title="title">
+    <UserLayout title="Layanan">
         <LayananPage embedded />
     </UserLayout>
 </template>
