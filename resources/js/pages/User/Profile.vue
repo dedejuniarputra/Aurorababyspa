@@ -2,6 +2,7 @@
 import InputError from '@/components/InputError.vue';
 import UserAvatar from '@/components/UserAvatar.vue';
 import UserLayout from '@/layouts/UserLayout.vue';
+import { formatChildAge, toLocalIsoDate } from '@/lib/dateFormat';
 import type { SharedData } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { Baby, LogOut, Save, User } from 'lucide-vue-next';
@@ -11,9 +12,9 @@ const page = usePage<{ auth: SharedData['auth'] }>();
 const user = computed(() => page.props.auth.user);
 
 const now = new Date();
-const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+const todayIso = toLocalIsoDate(now);
 const minBirthDate = new Date(now.getFullYear() - 8, now.getMonth(), Math.min(now.getDate(), new Date(now.getFullYear() - 8, now.getMonth() + 1, 0).getDate()));
-const minBirthDateIso = `${minBirthDate.getFullYear()}-${String(minBirthDate.getMonth() + 1).padStart(2, '0')}-${String(minBirthDate.getDate()).padStart(2, '0')}`;
+const minBirthDateIso = toLocalIsoDate(minBirthDate);
 
 const form = useForm({
     name: user.value?.name ?? '',
@@ -27,44 +28,9 @@ const isChildAgeOutOfRange = computed(() => Boolean(
     form.child_birth_date && (form.child_birth_date < minBirthDateIso || form.child_birth_date > todayIso),
 ));
 
-const childAgeLabel = computed(() => {
-    const raw = form.child_birth_date;
-    if (!raw) return 'Otomatis dari tanggal lahir';
-
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
-    if (!match) return 'Tanggal tidak valid';
-
-    const birth = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    if (Number.isNaN(birth.getTime()) || birth > today) {
-        return 'Tanggal belum valid';
-    }
-    if (raw < minBirthDateIso) {
-        return 'Melebihi batas maks. 8 tahun';
-    }
-
-    let years = today.getFullYear() - birth.getFullYear();
-    let months = today.getMonth() - birth.getMonth();
-    let days = today.getDate() - birth.getDate();
-
-    if (days < 0) {
-        months -= 1;
-        const prevMonthDays = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
-        days += prevMonthDays;
-    }
-
-    if (months < 0) {
-        years -= 1;
-        months += 12;
-    }
-
-    if (years > 0 && months > 0) return `${years} tahun ${months} bulan`;
-    if (years > 0) return `${years} tahun`;
-    if (months > 0) return `${months} bulan`;
-    return `${Math.max(0, days)} hari`;
-});
+const childAgeLabel = computed(() =>
+    formatChildAge(form.child_birth_date, { minIso: minBirthDateIso }),
+);
 
 const toggleGender = (value: 'Laki' | 'Perempuan') => {
     form.child_gender = value;

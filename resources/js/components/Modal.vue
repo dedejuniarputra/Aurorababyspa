@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const props = defineProps({
@@ -17,7 +17,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['close']);
-const dialog = ref();
+const dialog = ref<HTMLDialogElement | null>(null);
 const showSlot = ref(props.show);
 
 watch(
@@ -45,7 +45,7 @@ const close = () => {
     }
 };
 
-const closeOnEscape = (e) => {
+const closeOnEscape = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
         e.preventDefault();
 
@@ -65,8 +65,8 @@ onUnmounted(() => {
 
 const maxWidthClass = computed(() => {
     return {
-        sm: 'sm:max-w-sm',
-        md: 'sm:max-w-md',
+        sm: 'max-w-sm',
+        md: 'max-w-md',
         lg: 'sm:max-w-lg',
         xl: 'sm:max-w-xl',
         '2xl': 'sm:max-w-2xl',
@@ -80,7 +80,7 @@ const maxWidthClass = computed(() => {
         ref="dialog"
     >
         <div
-            class="fixed inset-0 z-50 overflow-y-auto px-4 py-6 sm:px-0"
+            class="fixed inset-0 z-50 flex overflow-y-auto px-4 py-6"
             scroll-region
         >
             <Transition
@@ -112,7 +112,7 @@ const maxWidthClass = computed(() => {
             >
                 <div
                     v-show="show"
-                    class="mb-6 transform overflow-hidden rounded-lg bg-white shadow-xl transition-all sm:mx-auto sm:w-full"
+                    class="relative mx-auto my-auto w-full transform overflow-hidden rounded-2xl bg-white shadow-xl transition-all"
                     :class="maxWidthClass"
                 >
                     <slot v-if="showSlot" />

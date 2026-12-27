@@ -3,13 +3,14 @@ import LayananIcon from '@/components/LayananIcon.vue';
 import UserAvatar from '@/components/UserAvatar.vue';
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { History, Home, User } from 'lucide-vue-next';
+import { ArrowLeft, History, Home, User } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 defineProps<{
     title?: string;
     hideHeader?: boolean;
     fullBleed?: boolean;
+    backHref?: string;
 }>();
 
 const page = usePage<{ auth: SharedData['auth'] }>();
@@ -31,7 +32,23 @@ const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
             v-if="!hideHeader"
             class="sticky top-0 z-30 border-b border-sky-100 bg-white/95 shadow-sm shadow-sky-900/5 backdrop-blur"
         >
-            <div class="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
+            <div
+                v-if="backHref"
+                class="mx-auto flex h-14 w-full max-w-5xl items-center gap-2.5 px-3 sm:h-16 sm:px-6"
+            >
+                <Link
+                    :href="backHref"
+                    aria-label="Kembali"
+                    class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#0f2342] transition hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-200"
+                >
+                    <ArrowLeft class="h-5 w-5" aria-hidden="true" />
+                </Link>
+                <h1 class="truncate font-hero text-base font-bold text-[#0f2342] sm:text-lg">
+                    {{ title }}
+                </h1>
+            </div>
+
+            <div v-else class="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
                 <Link :href="route('dashboard')" class="flex items-center gap-1.5 focus:outline-none">
                     <img
                         src="/images/aurora-icon.png"

@@ -18,6 +18,9 @@ Route::middleware(['auth', 'verified', 'role:user'])->group(function () {
     Route::get('/dashboard', fn () => Inertia::render('User/Home'))->name('dashboard');
     Route::prefix('user')->name('user.')->group(function () {
         Route::get('layanan', fn () => Inertia::render('User/Layanan'))->name('layanan');
+        Route::get('booking', fn (Request $request) => Inertia::render('User/Booking', [
+            'treatmentId' => $request->query('treatment'),
+        ]))->name('booking');
         Route::get('riwayat', fn () => Inertia::render('User/Placeholder', ['title' => 'Riwayat']))->name('riwayat');
         Route::get('profile', [UserProfileController::class, 'edit'])->name('profile');
         Route::post('profile', [UserProfileController::class, 'update'])->name('profile.update');

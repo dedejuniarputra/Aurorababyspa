@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import LayananIcon from '@/components/LayananIcon.vue';
 import Modal from '@/components/Modal.vue';
+import { Link } from '@inertiajs/vue3';
 import {
     filterTreatments,
     TREATMENT_AGE_OPTIONS,
@@ -17,6 +18,7 @@ import {
     Check,
     Clock,
     Eye,
+    Heart,
     Image as ImageIcon,
     RotateCcw,
     Search,
@@ -190,7 +192,11 @@ const selectedTreatment = ref<TreatmentItem | null>(null);
                                     {{ treatment.title }}
                                 </h3>
                                 <span class="mt-0.5 inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-sky-50 px-1.5 py-0.5 font-nunito text-[8px] font-bold text-[#0277b6] sm:gap-1 sm:px-2 sm:py-0.5 sm:text-[10px] xl:text-[10.5px]">
-                                    <Baby class="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3" aria-hidden="true" />
+                                    <component
+                                        :is="treatment.category === 'mom' ? Heart : Baby"
+                                        class="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3"
+                                        aria-hidden="true"
+                                    />
                                     <span>{{ treatment.ageLabel }}</span>
                                 </span>
                             </div>
@@ -279,7 +285,11 @@ const selectedTreatment = ref<TreatmentItem | null>(null);
                             <span>Durasi: {{ selectedTreatment.duration }}</span>
                         </span>
                         <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[10.5px] font-bold text-[#0277b6] sm:gap-1.5 sm:px-3 sm:py-1 sm:text-xs">
-                            <Baby class="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                            <component
+                                :is="selectedTreatment.category === 'mom' ? Heart : Baby"
+                                class="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5"
+                                aria-hidden="true"
+                            />
                             <span>Usia: {{ selectedTreatment.ageLabel }}</span>
                         </span>
                     </div>
@@ -327,13 +337,14 @@ const selectedTreatment = ref<TreatmentItem | null>(null);
                     >
                         Tutup
                     </button>
-                    <button
-                        type="button"
+                    <Link
+                        :href="route('user.booking', { treatment: selectedTreatment.id })"
                         class="col-span-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#e25d88] px-4 py-2.5 font-nunito text-xs font-bold text-white shadow-sm shadow-rose-900/10 transition duration-200 hover:bg-[#d14c78] focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2 sm:text-sm"
+                        @click="selectedTreatment = null"
                     >
                         <CalendarCheck class="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>Pesan Layanan</span>
-                    </button>
+                    </Link>
                 </div>
             </div>
         </Modal>

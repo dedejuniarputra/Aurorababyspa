@@ -170,6 +170,11 @@ class DashboardTest extends TestCase
         $this->actingAs($user)->get('/user/layanan')
             ->assertInertia(fn ($page) => $page->component('User/Layanan'));
 
+        $this->actingAs($user)->get('/user/booking?treatment=baby-massage')
+            ->assertInertia(fn ($page) => $page
+                ->component('User/Booking')
+                ->where('treatmentId', 'baby-massage'));
+
         $this->actingAs($user)->get('/user/riwayat')
             ->assertInertia(fn ($page) => $page->component('User/Placeholder')->where('title', 'Riwayat'));
 
@@ -177,6 +182,7 @@ class DashboardTest extends TestCase
             ->assertInertia(fn ($page) => $page->component('User/Profile'));
 
         $this->actingAs($admin)->get('/user/layanan')->assertForbidden();
+        $this->actingAs($admin)->get('/user/booking')->assertForbidden();
         $this->actingAs($admin)->get('/user/riwayat')->assertForbidden();
         $this->actingAs($admin)->get('/user/profile')->assertForbidden();
     }
