@@ -16,15 +16,40 @@ const user = computed(() => page.props.auth.user);
 const initial = computed(() => user.value?.name?.charAt(0).toUpperCase() ?? 'A');
 const sidebarOpen = ref(false);
 
-const trail = computed(
-    () => props.breadcrumbs ?? [{ label: 'Home', href: route('admin.dashboard') }, { label: props.title }],
-);
+const ROLE_PANELS = {
+    superadmin: {
+        panelLabel: 'Super Admin Panel',
+        homeRoute: 'superadmin.dashboard',
+        menuItems: [
+            { label: 'Dashboard', route: 'superadmin.dashboard', path: '/superadmin/dashboard', icon: LayoutDashboard },
+        ],
+    },
+    admin: {
+        panelLabel: 'Admin Panel',
+        homeRoute: 'admin.dashboard',
+        menuItems: [
+            { label: 'Dashboard', route: 'admin.dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
+            { label: 'Manajemen Layanan', route: 'admin.layanan', path: '/admin/layanan', icon: LayananIcon },
+            { label: 'Manajemen User', route: 'admin.users', path: '/admin/users', icon: Users },
+        ],
+    },
+    karyawan: {
+        panelLabel: 'Panel Karyawan',
+        homeRoute: 'karyawan.dashboard',
+        menuItems: [
+            { label: 'Dashboard', route: 'karyawan.dashboard', path: '/karyawan/dashboard', icon: LayoutDashboard },
+        ],
+    },
+} as const;
 
-const menuItems = [
-    { label: 'Dashboard', route: 'admin.dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
-    { label: 'Manajemen Layanan', route: 'admin.layanan', path: '/admin/layanan', icon: LayananIcon },
-    { label: 'Manajemen User', route: 'admin.users', path: '/admin/users', icon: Users },
-];
+const panel = computed(() => {
+    const role = user.value?.role;
+    return role && role in ROLE_PANELS ? ROLE_PANELS[role as keyof typeof ROLE_PANELS] : ROLE_PANELS.admin;
+});
+
+const trail = computed(
+    () => props.breadcrumbs ?? [{ label: 'Home', href: route(panel.value.homeRoute) }, { label: props.title }],
+);
 
 const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
 </script>
@@ -45,13 +70,13 @@ const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
         >
             <div class="flex h-16 shrink-0 items-center justify-between border-b border-white/15 px-5">
                 <Link
-                    :href="route('admin.dashboard')"
+                    :href="route(panel.homeRoute)"
                     class="block focus:outline-none"
                     @click="sidebarOpen = false"
                 >
                     <span class="leading-tight">
                         <span class="block whitespace-nowrap font-aurora text-lg tracking-wide text-rose-300">Aurora Baby Spa</span>
-                        <span class="block text-[11px] font-bold uppercase tracking-wider text-sky-200">Admin Panel</span>
+                        <span class="block text-[11px] font-bold uppercase tracking-wider text-sky-200">{{ panel.panelLabel }}</span>
                     </span>
                 </Link>
 
@@ -67,7 +92,7 @@ const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
 
             <nav aria-label="Menu admin" class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
                 <Link
-                    v-for="item in menuItems"
+                    v-for="item in panel.menuItems"
                     :key="item.route"
                     :href="route(item.route)"
                     class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-white/60"

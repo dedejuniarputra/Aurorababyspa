@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Admin Aurora',
                 'email' => 'aurorababymomspalampung@gmail.com',
                 'password' => 'Aurora#1003.!',
-                'role' => User::ROLE_ADMIN,
+                'role' => User::ROLE_SUPERADMIN,
             ],
         ];
 

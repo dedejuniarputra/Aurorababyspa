@@ -19,15 +19,21 @@ class DashboardTest extends TestCase
     {
         $user = User::factory()->create();
         $admin = User::factory()->admin()->create();
+        $superadmin = User::factory()->superadmin()->create();
+        $karyawan = User::factory()->karyawan()->create();
 
         $this->actingAs($user)->get('/')->assertStatus(200);
         $this->actingAs($admin)->get('/')->assertStatus(200);
+        $this->actingAs($superadmin)->get('/')->assertStatus(200);
+        $this->actingAs($karyawan)->get('/')->assertStatus(200);
     }
 
     public function test_guests_are_redirected_to_login_on_role_pages(): void
     {
         $this->get('/dashboard')->assertRedirect('/login');
+        $this->get('/superadmin/dashboard')->assertRedirect('/login');
         $this->get('/admin/dashboard')->assertRedirect('/login');
+        $this->get('/karyawan/dashboard')->assertRedirect('/login');
     }
 
     public function test_repeated_unauthenticated_probes_return_403_error_page(): void
@@ -42,14 +48,30 @@ class DashboardTest extends TestCase
 
     public function test_role_based_access_control_is_enforced(): void
     {
-        $user = User::factory()->create();
+        $superadmin = User::factory()->superadmin()->create();
         $admin = User::factory()->admin()->create();
+        $karyawan = User::factory()->karyawan()->create();
+        $user = User::factory()->create();
 
-        $this->actingAs($user)->get('/dashboard')->assertStatus(200);
-        $this->actingAs($user)->get('/admin/dashboard')->assertForbidden();
+        $this->actingAs($superadmin)->get('/superadmin/dashboard')->assertStatus(200);
+        $this->actingAs($superadmin)->get('/admin/dashboard')->assertForbidden();
+        $this->actingAs($superadmin)->get('/karyawan/dashboard')->assertForbidden();
+        $this->actingAs($superadmin)->get('/dashboard')->assertForbidden();
 
         $this->actingAs($admin)->get('/admin/dashboard')->assertStatus(200);
+        $this->actingAs($admin)->get('/superadmin/dashboard')->assertForbidden();
+        $this->actingAs($admin)->get('/karyawan/dashboard')->assertForbidden();
         $this->actingAs($admin)->get('/dashboard')->assertForbidden();
+
+        $this->actingAs($karyawan)->get('/karyawan/dashboard')->assertStatus(200);
+        $this->actingAs($karyawan)->get('/superadmin/dashboard')->assertForbidden();
+        $this->actingAs($karyawan)->get('/admin/dashboard')->assertForbidden();
+        $this->actingAs($karyawan)->get('/dashboard')->assertForbidden();
+
+        $this->actingAs($user)->get('/dashboard')->assertStatus(200);
+        $this->actingAs($user)->get('/superadmin/dashboard')->assertForbidden();
+        $this->actingAs($user)->get('/admin/dashboard')->assertForbidden();
+        $this->actingAs($user)->get('/karyawan/dashboard')->assertForbidden();
     }
 
     public function test_authenticated_admin_visiting_login_is_redirected_to_admin_dashboard(): void
@@ -60,10 +82,24 @@ class DashboardTest extends TestCase
             ->assertRedirect(route('admin.dashboard', absolute: false));
     }
 
+    public function test_authenticated_superadmin_and_karyawan_visiting_login_redirect_to_their_dashboards(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+        $karyawan = User::factory()->karyawan()->create();
+
+        $this->actingAs($superadmin)->get('/login')
+            ->assertRedirect(route('superadmin.dashboard', absolute: false));
+
+        $this->actingAs($karyawan)->get('/login')
+            ->assertRedirect(route('karyawan.dashboard', absolute: false));
+    }
+
     public function test_pwa_manifest_and_start_url_are_scoped_to_authenticated_app_pages(): void
     {
         $user = User::factory()->create();
         $admin = User::factory()->admin()->create();
+        $superadmin = User::factory()->superadmin()->create();
+        $karyawan = User::factory()->karyawan()->create();
 
         $this->get('/')
             ->assertOk()
@@ -83,14 +119,32 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertSee('manifest.webmanifest');
 
+        $this->actingAs($superadmin)->get('/superadmin/dashboard')
+            ->assertOk()
+            ->assertSee('manifest.webmanifest');
+
+        $this->actingAs($karyawan)->get('/karyawan/dashboard')
+            ->assertOk()
+            ->assertSee('manifest.webmanifest');
+
         $this->actingAs($user)->get('/app')->assertRedirect('/dashboard');
         $this->actingAs($admin)->get('/app')->assertRedirect('/admin/dashboard');
+        $this->actingAs($superadmin)->get('/app')->assertRedirect('/superadmin/dashboard');
+        $this->actingAs($karyawan)->get('/app')->assertRedirect('/karyawan/dashboard');
     }
 
     public function test_admin_pages_render_admin_inertia_components_for_admin_only(): void
     {
         $user = User::factory()->create();
         $admin = User::factory()->admin()->create();
+        $superadmin = User::factory()->superadmin()->create();
+        $karyawan = User::factory()->karyawan()->create();
+
+        $this->actingAs($superadmin)->get('/superadmin/dashboard')
+            ->assertInertia(fn ($page) => $page->component('Admin/Dashboard'));
+
+        $this->actingAs($karyawan)->get('/karyawan/dashboard')
+            ->assertInertia(fn ($page) => $page->component('Admin/Dashboard'));
 
         $this->actingAs($admin)->get('/admin/dashboard')
             ->assertInertia(fn ($page) => $page->component('Admin/Dashboard'));

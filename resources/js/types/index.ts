@@ -33,11 +33,13 @@ export interface SharedData {
     };
 }
 
+export type UserRole = 'superadmin' | 'admin' | 'karyawan' | 'user';
+
 export interface User {
     id: number;
     name: string;
     email: string;
-    role: 'admin' | 'user';
+    role: UserRole;
     avatar?: string | null;
     phone?: string | null;
     address?: string | null;

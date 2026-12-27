@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import LayananIcon from '@/components/LayananIcon.vue';
+import UserAvatar from '@/components/UserAvatar.vue';
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
 import { History, Home, User } from 'lucide-vue-next';
@@ -7,11 +8,12 @@ import { computed } from 'vue';
 
 defineProps<{
     title?: string;
+    hideHeader?: boolean;
+    fullBleed?: boolean;
 }>();
 
 const page = usePage<{ auth: SharedData['auth'] }>();
 const user = computed(() => page.props.auth.user);
-const initial = computed(() => user.value?.name?.charAt(0).toUpperCase() ?? 'U');
 
 const menuItems = [
     { label: 'Home', route: 'dashboard', path: '/dashboard', icon: Home },
@@ -26,6 +28,7 @@ const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
 <template>
     <div class="min-h-dvh bg-[#f3f8fe] font-nunito text-slate-800">
         <header
+            v-if="!hideHeader"
             class="sticky top-0 z-30 border-b border-sky-100 bg-white/95 shadow-sm shadow-sky-900/5 backdrop-blur"
         >
             <div class="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
@@ -54,23 +57,23 @@ const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
                     :aria-label="`Profil ${user?.name ?? ''}`"
                     class="inline-flex items-center rounded-full transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-sky-300"
                 >
-                    <img
-                        v-if="user?.avatar"
-                        :src="user.avatar"
-                        :alt="user.name"
-                        class="h-9 w-9 rounded-full object-cover ring-2 ring-rose-100"
+                    <UserAvatar
+                        :src="user?.avatar"
+                        :name="user?.name"
+                        img-class="h-9 w-9 rounded-full object-cover ring-2 ring-rose-100"
+                        fallback-class="flex h-9 w-9 items-center justify-center rounded-full bg-rose-100 text-sm font-bold text-[#c94270] ring-2 ring-sky-100"
                     />
-                    <span
-                        v-else
-                        class="flex h-9 w-9 items-center justify-center rounded-full bg-rose-100 text-sm font-bold text-[#c94270] ring-2 ring-sky-100"
-                    >
-                        {{ initial }}
-                    </span>
                 </Link>
             </div>
         </header>
 
-        <main class="mx-auto w-full max-w-5xl px-4 pb-24 pt-4 sm:px-6 sm:pt-6">
+        <main
+            :class="
+                fullBleed
+                    ? 'mx-auto w-full max-w-xl pb-24 sm:px-6 sm:pt-6'
+                    : 'mx-auto w-full max-w-5xl px-4 pb-24 pt-4 sm:px-6 sm:pt-6'
+            "
+        >
             <slot />
         </main>
 

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import InputError from '@/components/InputError.vue';
+import UserAvatar from '@/components/UserAvatar.vue';
 import UserLayout from '@/layouts/UserLayout.vue';
 import type { SharedData } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
-import { Baby, Camera, LogOut, Save, Trash2, User } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { Baby, LogOut, Save, User } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 const page = usePage<{ auth: SharedData['auth'] }>();
 const user = computed(() => page.props.auth.user);
-const initial = computed(() => user.value?.name?.charAt(0).toUpperCase() ?? 'U');
 
 const now = new Date();
 const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -21,54 +21,7 @@ const form = useForm({
     child_name: user.value?.child_name ?? '',
     child_birth_date: user.value?.child_birth_date?.slice(0, 10) ?? '',
     child_gender: (user.value?.child_gender ?? '') as '' | 'Laki' | 'Perempuan',
-    avatar: null as File | null,
-    remove_avatar: false,
 });
-
-const avatarInput = ref<HTMLInputElement | null>(null);
-const previewUrl = ref<string | null>(null);
-
-const revokePreview = () => {
-    if (previewUrl.value) {
-        URL.revokeObjectURL(previewUrl.value);
-        previewUrl.value = null;
-    }
-};
-
-onBeforeUnmount(revokePreview);
-
-const displayedAvatar = computed(() => {
-    if (previewUrl.value) return previewUrl.value;
-    if (form.remove_avatar) return null;
-    return user.value?.avatar ?? null;
-});
-
-const onAvatarChange = (event: Event) => {
-    const target = event.target as HTMLInputElement;
-    const file = target.files?.[0] ?? null;
-    if (!file) return;
-
-    if (file.size > 1024 * 1024) {
-        form.setError('avatar', 'Ukuran foto maksimal 1 MB.');
-        target.value = '';
-        return;
-    }
-
-    form.clearErrors('avatar');
-    revokePreview();
-    previewUrl.value = URL.createObjectURL(file);
-    form.avatar = file;
-    form.remove_avatar = false;
-};
-
-const removeAvatar = () => {
-    revokePreview();
-    form.avatar = null;
-    form.remove_avatar = true;
-    if (avatarInput.value) {
-        avatarInput.value.value = '';
-    }
-};
 
 const isChildAgeOutOfRange = computed(() => Boolean(
     form.child_birth_date && (form.child_birth_date < minBirthDateIso || form.child_birth_date > todayIso),
@@ -152,16 +105,7 @@ const submitProfile = () => {
     if (hasError) return;
 
     form.post(route('user.profile.update'), {
-        forceFormData: true,
         preserveScroll: true,
-        onSuccess: () => {
-            revokePreview();
-            form.avatar = null;
-            form.remove_avatar = false;
-            if (avatarInput.value) {
-                avatarInput.value.value = '';
-            }
-        },
     });
 };
 </script>
@@ -169,8 +113,12 @@ const submitProfile = () => {
 <template>
     <Head title="Profile" />
 
-    <UserLayout title="Profile">
+    <UserLayout title="Profile" hide-header>
         <div class="mx-auto w-full max-w-4xl space-y-4 sm:space-y-5">
+            <h1 class="font-hero text-xl font-bold text-[#0f2342] sm:text-2xl">
+                Profil
+            </h1>
+
             <form id="user-profile-form" novalidate class="space-y-4 sm:space-y-5" @submit.prevent="submitProfile">
                 <section
                     aria-labelledby="profile-photo-heading"
@@ -198,102 +146,48 @@ const submitProfile = () => {
                         </svg>
                     </div>
 
-                    <div class="relative z-10 flex items-center justify-between gap-3 text-left sm:gap-4">
-                        <div class="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-                            <button
-                                type="button"
-                                aria-label="Ganti foto profil"
-                                class="group relative shrink-0 cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white/90 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1b75bc]"
-                                @click="avatarInput?.click()"
-                            >
-                                <img
-                                    v-if="displayedAvatar"
-                                    :src="displayedAvatar"
-                                    :alt="user?.name || 'Foto profil'"
-                                    width="64"
-                                    height="64"
-                                    class="h-14 w-14 rounded-full object-cover shadow-sm ring-2 ring-white/85 sm:h-16 sm:w-16"
-                                />
-                                <span
-                                    v-else
-                                    aria-hidden="true"
-                                    class="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 font-hero text-lg font-bold text-[#c94270] shadow-sm ring-2 ring-white/85 sm:h-16 sm:w-16 sm:text-xl"
-                                >
-                                    {{ initial }}
-                                </span>
-                                <span
-                                    aria-hidden="true"
-                                    class="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#1b75bc] shadow-md ring-2 ring-[#1462a0] transition group-hover:scale-105 group-active:scale-95 sm:h-7 sm:w-7"
-                                >
-                                    <Camera class="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                                </span>
-                            </button>
-
-                            <div class="min-w-0">
-                                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-white/85 sm:text-[11px]">
-                                    Member Aurora
-                                </p>
-                                <h1
-                                    id="profile-photo-heading"
-                                    class="mt-0.5 truncate font-hero text-base font-bold text-white sm:text-xl"
-                                >
-                                    {{ user?.name }}
-                                </h1>
-                                <p class="mt-0.5 truncate text-xs font-medium text-white/85 sm:text-sm">
-                                    {{ user?.email }}
-                                </p>
-                                <p class="mt-1 text-[10.5px] text-white/75 sm:text-[11px]">
-                                    Ketuk foto untuk ganti (maks. 1 MB)
-                                </p>
-                            </div>
-                        </div>
-
-                        <button
-                            v-if="displayedAvatar"
-                            type="button"
-                            class="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[10.5px] font-bold text-white transition hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white/80"
-                            @click="removeAvatar"
-                        >
-                            <Trash2 class="h-3 w-3" aria-hidden="true" />
-                            <span>Hapus foto</span>
-                        </button>
-
-                        <input
-                            ref="avatarInput"
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            class="sr-only"
-                            aria-label="Pilih foto profil"
-                            @change="onAvatarChange"
+                    <div class="relative z-10 flex items-center gap-3.5 text-left sm:gap-4">
+                        <UserAvatar
+                            :src="user?.avatar"
+                            :name="user?.name"
+                            img-class="h-14 w-14 shrink-0 rounded-full object-cover shadow-sm ring-2 ring-white/85 sm:h-16 sm:w-16"
+                            fallback-class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-rose-100 font-hero text-lg font-bold text-[#c94270] shadow-sm ring-2 ring-white/85 sm:h-16 sm:w-16 sm:text-xl"
                         />
+
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-white/85 sm:text-[11px]">
+                                Member Aurora
+                            </p>
+                            <p
+                                id="profile-photo-heading"
+                                class="mt-0.5 truncate font-hero text-base font-bold text-white sm:text-xl"
+                            >
+                                {{ user?.name }}
+                            </p>
+                            <p class="mt-0.5 truncate text-xs font-medium text-white/85 sm:text-sm">
+                                {{ user?.email }}
+                            </p>
+                        </div>
                     </div>
                 </section>
 
-                <div
-                    v-if="form.errors.avatar"
-                    class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5"
-                >
-                    <InputError :message="form.errors.avatar" />
-                </div>
-
-                <div class="grid gap-4 lg:grid-cols-2 lg:items-stretch lg:gap-5">
-                    <section
-                        aria-labelledby="parent-info-heading"
-                        class="flex flex-col rounded-2xl border border-sky-100/90 bg-white p-4 shadow-[0_6px_18px_-6px_rgba(27,117,188,0.1)] sm:p-6"
-                    >
-                        <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                <div class="grid gap-5 lg:grid-cols-2 lg:items-stretch">
+                    <section aria-labelledby="parent-info-heading" class="flex flex-col">
+                        <div class="mb-2.5 flex items-center gap-2 px-1">
                             <span
-                                class="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-[#c94270]"
+                                class="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-100/80 text-[#c94270]"
                                 aria-hidden="true"
                             >
                                 <User class="h-4 w-4" />
                             </span>
-                            <h2 id="parent-info-heading" class="font-hero text-base font-bold text-[#0f2342]">
+                            <h2 id="parent-info-heading" class="font-hero text-sm font-bold text-[#0f2342] sm:text-base">
                                 Data Orang Tua
                             </h2>
                         </div>
 
-                        <div class="mt-4 space-y-3.5">
+                        <div
+                            class="flex-1 space-y-3.5 rounded-2xl border border-sky-100/90 bg-white p-4 shadow-[0_6px_18px_-6px_rgba(27,117,188,0.1)] sm:p-6"
+                        >
                             <div>
                                 <label for="parent-name" class="block text-xs font-bold text-slate-700 sm:text-sm">
                                     Nama Orang Tua <span class="text-rose-500" aria-hidden="true">*</span>
@@ -341,26 +235,26 @@ const submitProfile = () => {
                         </div>
                     </section>
 
-                    <section
-                        aria-labelledby="child-info-heading"
-                        class="flex flex-col rounded-2xl border border-sky-100/90 bg-white p-4 shadow-[0_6px_18px_-6px_rgba(27,117,188,0.1)] sm:p-6"
-                    >
-                        <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <section aria-labelledby="child-info-heading" class="flex flex-col">
+                        <div class="mb-2.5 flex items-center gap-2 px-1">
                             <span
-                                class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-[#1b75bc]"
+                                class="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-100/80 text-[#1b75bc]"
                                 aria-hidden="true"
                             >
                                 <Baby class="h-4 w-4" />
                             </span>
-                            <h2 id="child-info-heading" class="font-hero text-base font-bold text-[#0f2342]">
+                            <h2 id="child-info-heading" class="font-hero text-sm font-bold text-[#0f2342] sm:text-base">
                                 Data Anak
                             </h2>
                         </div>
 
-                        <div class="mt-4 space-y-3.5">
+                        <div
+                            class="flex flex-1 flex-col rounded-2xl border border-sky-100/90 bg-white p-4 shadow-[0_6px_18px_-6px_rgba(27,117,188,0.1)] sm:p-6"
+                        >
+                            <div class="space-y-3.5">
                             <div>
                                 <label for="child-name" class="block text-xs font-bold text-slate-700 sm:text-sm">
-                                    Nama Anak <span class="text-rose-500" aria-hidden="true">*</span>
+                                    Nama Lengkap Anak <span class="text-rose-500" aria-hidden="true">*</span>
                                 </label>
                                 <input
                                     id="child-name"
@@ -448,9 +342,10 @@ const submitProfile = () => {
                             </div>
                         </div>
 
-                        <p class="mt-auto pt-4 text-xs text-slate-400">
-                            Data anak otomatis tampil pada Kartu Rekam Medis Baby di halaman Home.
-                        </p>
+                            <p class="mt-auto pt-4 text-xs text-slate-400">
+                                Data anak otomatis tampil pada Kartu Rekam Medis Baby di halaman Home.
+                            </p>
+                        </div>
                     </section>
                 </div>
             </form>

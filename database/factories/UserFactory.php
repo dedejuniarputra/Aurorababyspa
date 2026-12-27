@@ -35,12 +35,32 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that the user has the superadmin role.
+     */
+    public function superadmin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_SUPERADMIN,
+        ]);
+    }
+
+    /**
      * Indicate that the user has the admin role.
      */
     public function admin(): static
     {
         return $this->state(fn (array $attributes) => [
             'role' => User::ROLE_ADMIN,
+        ]);
+    }
+
+    /**
+     * Indicate that the user has the karyawan role.
+     */
+    public function karyawan(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_KARYAWAN,
         ]);
     }
 

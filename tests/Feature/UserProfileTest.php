@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class UserProfileTest extends TestCase
@@ -50,41 +49,33 @@ class UserProfileTest extends TestCase
         $this->assertSame('Laki', $user->child_gender);
     }
 
-    public function test_user_can_upload_and_remove_avatar(): void
+    public function test_avatar_resolves_from_registered_email_and_ignores_manual_upload(): void
     {
-        Storage::fake('public');
-        $user = User::factory()->create();
+        $user = User::factory()->create(['email' => 'Bunda.Aurora@Example.com']);
+        $expectedGravatar = 'https://www.gravatar.com/avatar/'.md5('bunda.aurora@example.com').'?s=160&d=404';
 
-        $payload = [
+        $this->assertSame($expectedGravatar, $user->avatar);
+
+        $this->actingAs($user)->post('/user/profile', [
             'name' => $user->name,
             'phone' => '081234567890',
             'child_name' => 'Baby Kenzo',
             'child_birth_date' => '2025-05-12',
             'child_gender' => 'Laki',
-        ];
-
-        $this->actingAs($user)->post('/user/profile', [
-            ...$payload,
             'avatar' => UploadedFile::fake()->image('avatar.jpg'),
         ])->assertSessionHasNoErrors()->assertRedirect('/user/profile');
 
         $user->refresh();
-        $this->assertNotNull($user->avatar);
-        $this->assertStringStartsWith('/storage/avatars/', $user->avatar);
+        $this->assertNull($user->getRawOriginal('avatar'));
+        $this->assertSame($expectedGravatar, $user->avatar);
 
-        $storedPath = str_replace('/storage/', '', $user->avatar);
-        Storage::disk('public')->assertExists($storedPath);
+        $user->avatar = 'https://lh3.googleusercontent.com/a/example-photo';
+        $user->save();
 
-        $this->actingAs($user)->post('/user/profile', [
-            ...$payload,
-            'remove_avatar' => true,
-        ])->assertSessionHasNoErrors()->assertRedirect('/user/profile');
-
-        $this->assertNull($user->refresh()->avatar);
-        Storage::disk('public')->assertMissing($storedPath);
+        $this->assertSame('https://lh3.googleusercontent.com/a/example-photo', $user->refresh()->avatar);
     }
 
-    public function test_profile_validation_rejects_invalid_birth_date_gender_and_avatar(): void
+    public function test_profile_validation_rejects_invalid_birth_date_and_gender(): void
     {
         $user = User::factory()->create();
 
@@ -94,28 +85,10 @@ class UserProfileTest extends TestCase
             'child_name' => 'Baby Kenzo',
             'child_birth_date' => now()->addDay()->format('Y-m-d'),
             'child_gender' => 'Lainnya',
-            'avatar' => UploadedFile::fake()->create('document.pdf', 100, 'application/pdf'),
         ]);
 
         $response->assertRedirect('/user/profile')
-            ->assertSessionHasErrors(['child_birth_date', 'child_gender', 'avatar']);
-    }
-
-    public function test_avatar_larger_than_1_mb_fails_validation(): void
-    {
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->from('/user/profile')->post('/user/profile', [
-            'name' => $user->name,
-            'phone' => '081234567890',
-            'child_name' => 'Baby Kenzo',
-            'child_birth_date' => '2025-05-12',
-            'child_gender' => 'Laki',
-            'avatar' => UploadedFile::fake()->image('large.jpg')->size(1500),
-        ]);
-
-        $response->assertRedirect('/user/profile')
-            ->assertSessionHasErrors('avatar');
+            ->assertSessionHasErrors(['child_birth_date', 'child_gender']);
     }
 
     public function test_required_profile_fields_must_be_provided(): void

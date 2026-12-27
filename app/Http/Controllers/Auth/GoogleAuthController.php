@@ -46,16 +46,26 @@ class GoogleAuthController extends Controller
         }
 
         $normalizedEmail = Str::lower(trim($email));
+        $googleAvatar = $googleUser->getAvatar();
+        $avatarUrl = is_string($googleAvatar) && $googleAvatar !== '' ? $googleAvatar : null;
 
         $user = User::where('google_id', $googleId)
             ->orWhere('email', $normalizedEmail)
             ->first();
 
         if ($user) {
-            // Link google_id lazily and preserve the user's existing role.
+            // Link google_id lazily and sync Google profile avatar while preserving existing role.
+            $dirty = false;
             if ($user->google_id === null) {
                 $user->google_id = $googleId;
                 $user->email_verified_at ??= now();
+                $dirty = true;
+            }
+            if ($avatarUrl !== null && $user->getRawOriginal('avatar') !== $avatarUrl) {
+                $user->avatar = $avatarUrl;
+                $dirty = true;
+            }
+            if ($dirty) {
                 $user->save();
             }
         } else {
@@ -65,6 +75,7 @@ class GoogleAuthController extends Controller
                 'password' => null,
             ]);
             $user->google_id = $googleId;
+            $user->avatar = $avatarUrl;
             $user->role = User::ROLE_USER;
             $user->email_verified_at = now();
             $user->save();

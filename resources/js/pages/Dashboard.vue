@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import { type SharedData } from '@/types';
+import { type SharedData, type UserRole } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { LogOut, ShieldCheck, User as UserIcon } from 'lucide-vue-next';
 import { computed } from 'vue';
 
+const ROLE_LABELS: Record<UserRole, string> = {
+    superadmin: 'Super Admin',
+    admin: 'Admin',
+    karyawan: 'Karyawan',
+    user: 'User',
+};
+
 const page = usePage<{ auth: SharedData['auth'] }>();
 const user = computed(() => page.props.auth.user);
-const isAdmin = computed(() => user.value?.role === 'admin');
-const roleLabel = computed(() => (isAdmin.value ? 'Admin' : 'User'));
+const isStaff = computed(() => user.value?.role !== 'user');
+const roleLabel = computed(() => (user.value?.role ? ROLE_LABELS[user.value.role] : 'User'));
 </script>
 
 <template>
@@ -23,19 +30,19 @@ const roleLabel = computed(() => (isAdmin.value ? 'Admin' : 'User'));
                 <div
                     class="mx-auto flex h-14 w-14 items-center justify-center rounded-full border"
                     :class="
-                        isAdmin
+                        isStaff
                             ? 'border-rose-200 bg-rose-50 text-rose-600'
                             : 'border-sky-200 bg-sky-50 text-sky-600'
                     "
                 >
-                    <ShieldCheck v-if="isAdmin" class="h-7 w-7" aria-hidden="true" />
+                    <ShieldCheck v-if="isStaff" class="h-7 w-7" aria-hidden="true" />
                     <UserIcon v-else class="h-7 w-7" aria-hidden="true" />
                 </div>
 
                 <span
                     class="mt-4 inline-block rounded-full border px-3 py-0.5 text-xs font-semibold uppercase tracking-wider"
                     :class="
-                        isAdmin
+                        isStaff
                             ? 'border-rose-200 bg-rose-50 text-rose-700'
                             : 'border-sky-200 bg-sky-50 text-sky-700'
                     "

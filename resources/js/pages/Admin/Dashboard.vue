@@ -6,10 +6,38 @@ import { computed } from 'vue';
 
 const page = usePage<{ auth: SharedData['auth'] }>();
 const user = computed(() => page.props.auth.user);
+
+const ROLE_DASHBOARDS = {
+    superadmin: {
+        headTitle: 'Dashboard Super Admin',
+        badge: 'Super Admin',
+        greetingTitle: 'Super Admin',
+        description: 'Kelola seluruh sistem, admin, dan pengguna Aurora Baby Spa dari satu tempat.',
+    },
+    admin: {
+        headTitle: 'Dashboard Admin',
+        badge: 'Admin',
+        greetingTitle: 'Admin',
+        description: 'Kelola layanan dan pengguna Aurora Baby Spa dari satu tempat.',
+    },
+    karyawan: {
+        headTitle: 'Dashboard Karyawan',
+        badge: 'Karyawan',
+        greetingTitle: 'Karyawan',
+        description: 'Pantau jadwal dan aktivitas layanan Aurora Baby Spa dari satu tempat.',
+    },
+} as const;
+
+const meta = computed(() => {
+    const role = user.value?.role;
+    return role && role in ROLE_DASHBOARDS
+        ? ROLE_DASHBOARDS[role as keyof typeof ROLE_DASHBOARDS]
+        : ROLE_DASHBOARDS.admin;
+});
 </script>
 
 <template>
-    <Head title="Dashboard Admin" />
+    <Head :title="meta.headTitle" />
 
     <AdminLayout title="Dashboard">
         <section
@@ -19,13 +47,13 @@ const user = computed(() => page.props.auth.user);
                 <span
                     class="inline-flex rounded-full bg-white/85 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#c94270]"
                 >
-                    Admin
+                    {{ meta.badge }}
                 </span>
                 <h1 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-[#0f2342] sm:text-3xl">
-                    Selamat Datang, <span class="text-[#1b75bc]">Admin</span>
+                    Selamat Datang, <span class="text-[#1b75bc]">{{ meta.greetingTitle }}</span>
                 </h1>
                 <p class="mt-2 max-w-md text-sm leading-relaxed text-[#1d3b58] sm:text-base">
-                    Halo, {{ user?.name }}. Kelola layanan dan pengguna Aurora Baby Spa dari satu tempat.
+                    Halo, {{ user?.name }}. {{ meta.description }}
                 </p>
             </div>
 

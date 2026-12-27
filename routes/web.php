@@ -24,10 +24,18 @@ Route::middleware(['auth', 'verified', 'role:user'])->group(function () {
     });
 });
 
+Route::middleware(['auth', 'verified', 'role:superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
+    Route::get('dashboard', fn () => Inertia::render('Admin/Dashboard'))->name('dashboard');
+});
+
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('dashboard', fn () => Inertia::render('Admin/Dashboard'))->name('dashboard');
     Route::get('layanan', fn () => Inertia::render('Admin/Placeholder', ['title' => 'Manajemen Layanan']))->name('layanan');
     Route::get('users', fn () => Inertia::render('Admin/Placeholder', ['title' => 'Manajemen User']))->name('users');
+});
+
+Route::middleware(['auth', 'verified', 'role:karyawan'])->prefix('karyawan')->name('karyawan.')->group(function () {
+    Route::get('dashboard', fn () => Inertia::render('Admin/Dashboard'))->name('dashboard');
 });
 
 require __DIR__.'/auth.php';
