@@ -13,8 +13,23 @@ export const MONTH_NAMES_ID = [
     'Desember',
 ] as const;
 
+export const WEEKDAY_FULL_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as const;
+
+export const formatRupiah = (amount: number): string =>
+    `Rp ${new Intl.NumberFormat('id-ID').format(amount)}`;
+
 export function toLocalIsoDate(date: Date): string {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+export function formatIndonesianWeekday(raw?: string | null): string {
+    const clean = raw?.slice(0, 10);
+    if (!clean) return '';
+
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean);
+    if (!match) return '';
+
+    return WEEKDAY_FULL_ID[new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).getDay()] ?? '';
 }
 
 export function formatIndonesianDate(raw?: string | null, emptyLabel = 'Belum diisi'): string {

@@ -176,7 +176,7 @@ class DashboardTest extends TestCase
                 ->where('treatmentId', 'baby-massage'));
 
         $this->actingAs($user)->get('/user/riwayat')
-            ->assertInertia(fn ($page) => $page->component('User/Placeholder')->where('title', 'Riwayat'));
+            ->assertInertia(fn ($page) => $page->component('User/Riwayat'));
 
         $this->actingAs($user)->get('/user/profile')
             ->assertInertia(fn ($page) => $page->component('User/Profile'));
@@ -185,5 +185,49 @@ class DashboardTest extends TestCase
         $this->actingAs($admin)->get('/user/booking')->assertForbidden();
         $this->actingAs($admin)->get('/user/riwayat')->assertForbidden();
         $this->actingAs($admin)->get('/user/profile')->assertForbidden();
+    }
+
+    public function test_user_can_submit_booking_and_view_receipt_on_riwayat(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post('/user/booking', [
+            'booking_code' => 'TRS-992',
+            'treatments' => [
+                [
+                    'id' => 'baby-swim-spa',
+                    'title' => 'Baby Swim & Spa',
+                    'price_amount' => 150000,
+                    'duration' => '60 Menit',
+                ],
+            ],
+            'visit_date' => now()->addDays(2)->toDateString(),
+            'visit_time' => '09:00',
+            'notes' => 'Anak susah tidur',
+            'voucher_code' => 'AURORA10',
+            'payment_type' => 'dp',
+            'payment_method' => 'bri',
+        ]);
+
+        $response->assertRedirect(route('user.riwayat'));
+
+        $this->assertDatabaseHas('bookings', [
+            'user_id' => $user->id,
+            'booking_code' => 'TRS-992',
+            'subtotal_amount' => 150000,
+            'discount_amount' => 15000,
+            'tax_amount' => 6750,
+            'total_amount' => 141750,
+            'paid_amount' => 50000,
+            'remaining_amount' => 91750,
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($user)->get('/user/riwayat')
+            ->assertInertia(fn ($page) => $page
+                ->component('User/Riwayat')
+                ->has('bookings', 1)
+                ->where('bookings.0.booking_code', 'TRS-992')
+                ->where('bookings.0.status', 'pending'));
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LandingpageController;
+use App\Http\Controllers\User\BookingController as UserBookingController;
 use App\Http\Controllers\User\ProfileController as UserProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -21,7 +22,8 @@ Route::middleware(['auth', 'verified', 'role:user'])->group(function () {
         Route::get('booking', fn (Request $request) => Inertia::render('User/Booking', [
             'treatmentId' => $request->query('treatment'),
         ]))->name('booking');
-        Route::get('riwayat', fn () => Inertia::render('User/Placeholder', ['title' => 'Riwayat']))->name('riwayat');
+        Route::post('booking', [UserBookingController::class, 'store'])->name('booking.store');
+        Route::get('riwayat', [UserBookingController::class, 'history'])->name('riwayat');
         Route::get('profile', [UserProfileController::class, 'edit'])->name('profile');
         Route::post('profile', [UserProfileController::class, 'update'])->name('profile.update');
     });

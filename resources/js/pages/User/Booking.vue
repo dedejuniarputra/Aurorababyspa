@@ -3,7 +3,15 @@ import BookingTreatmentCard from '@/components/BookingTreatmentCard.vue';
 import InputError from '@/components/InputError.vue';
 import Modal from '@/components/Modal.vue';
 import UserLayout from '@/layouts/UserLayout.vue';
-import { MONTH_NAMES_ID, formatChildAge, formatIndonesianDate, toLocalIsoDate } from '@/lib/dateFormat';
+import { buildBookingWhatsAppUrl } from '@/lib/bookingWhatsApp';
+import {
+    MONTH_NAMES_ID,
+    formatChildAge,
+    formatIndonesianDate,
+    formatIndonesianWeekday,
+    formatRupiah,
+    toLocalIsoDate,
+} from '@/lib/dateFormat';
 import {
     TREATMENTS,
     TREATMENT_CATEGORY_OPTIONS,
@@ -52,6 +60,7 @@ const STEPS = [
 ] as const;
 
 const PAYMENT_DURATION_MS = 10 * 60 * 1000;
+const CONFIRM_UNLOCK_DELAY_MS = 10 * 1000;
 const DP_MIN_AMOUNT = 50_000;
 
 const BRI_BANK = {
@@ -59,7 +68,6 @@ const BRI_BANK = {
     accountNumber: '339801027028534',
     accountHolder: 'Fenta Nida Romadhon',
 } as const;
-const ADMIN_WHATSAPP = '6281377787261';
 
 const TIME_SLOTS = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'] as const;
 const WEEKDAYS_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as const;
@@ -133,9 +141,6 @@ const selectedTreatmentTitles = computed(() =>
     selectedTreatments.value.map((item) => item.title).join(', '),
 );
 
-const formatRupiah = (amount: number): string =>
-    `Rp ${new Intl.NumberFormat('id-ID').format(amount)}`;
-
 // shortcut: client-side promo voucher map until backend voucher validation ships
 const PROMO_VOUCHERS: Record<string, number> = {
     AURORA10: 10,
@@ -176,6 +181,12 @@ const countdownLabel = computed(() => {
 const isPaymentExpired = computed(
     () => currentStep.value === 5 && !paymentSubmitted.value && remainingSeconds.value === 0,
 );
+
+const confirmUnlockRemaining = computed(() => {
+    if (paymentDeadlineMs.value === 0) return 0;
+    const unlockAtMs = paymentDeadlineMs.value - PAYMENT_DURATION_MS + CONFIRM_UNLOCK_DELAY_MS;
+    return Math.max(0, Math.ceil((unlockAtMs - nowMs.value) / 1000));
+});
 
 const copyBriAccount = async () => {
     try {
@@ -348,17 +359,12 @@ const selectVisitTime = (time: string) => {
     form.visitTime = time;
 };
 
-// shortcut: client-side preview reference code until backend booking persistence ships
 const bookingCode = ref('');
-
-const WEEKDAY_FULL_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as const;
+const submittingBooking = ref(false);
+const submitError = ref('');
 
 const formattedVisitDate = computed(() => formatIndonesianDate(form.visitDate, '-'));
-const formattedVisitWeekday = computed(() => {
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(form.visitDate);
-    if (!match) return '';
-    return WEEKDAY_FULL_ID[new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).getDay()] ?? '';
-});
+const formattedVisitWeekday = computed(() => formatIndonesianWeekday(form.visitDate));
 
 const validTreatmentIds = new Set(TREATMENTS.map((item) => item.id));
 const validCategories = new Set<TreatmentCategory>(TREATMENT_CATEGORY_OPTIONS.map((item) => item.value));
@@ -562,63 +568,77 @@ const proceedToPayment = () => {
     currentStep.value = 5;
 };
 
-const whatsappConfirmUrl = computed(() => {
-    const methodLabel = paymentMethod.value === 'bri' ? 'Transfer Bank BRI' : 'QRIS';
-    const remainingAmount = Math.max(0, grandTotalAmount.value - payableAmount.value);
-    const treatmentLines = selectedTreatments.value.map(
-        (item, idx) => `${idx + 1}. ${item.title} (${item.price})`,
-    );
-
-    const lines = [
-        'Halo Admin Aurora Baby Spa, saya ingin konfirmasi booking:',
-        '',
-        `ID Pesanan: ${bookingCode.value}`,
-        '',
-        '*Data Diri*',
-        `No. WhatsApp: ${user.value?.phone?.trim() || '-'}`,
-        `Nama Orang Tua: ${user.value?.name?.trim() || '-'}`,
-        `Nama Anak: ${user.value?.child_name?.trim() || '-'}`,
-        `Tanggal Lahir Anak: ${user.value?.child_birth_date ? childBirthDateFormatted.value : '-'}`,
-        `Usia Anak: ${user.value?.child_birth_date ? childAgeLabel.value : '-'}`,
-        '',
-        '*Detail Booking*',
-        `Tanggal Booking: ${formattedVisitWeekday.value}, ${formattedVisitDate.value}`,
-        `Jam Booking: ${form.visitTime}`,
-        `Keluhan & Catatan: ${form.notes.trim() || '-'}`,
-        '',
-        '*Layanan Treatment:*',
-        ...treatmentLines,
-        '',
-        '*Pembayaran*',
-        `Subtotal Layanan: ${formatRupiah(subtotalAmount.value)}`,
-        ...(discountAmount.value > 0
-            ? [`Diskon Voucher (${appliedVoucher.value} ${discountPercent.value}%): - ${formatRupiah(discountAmount.value)}`]
-            : []),
-        `PPN (5%): ${formatRupiah(taxAmount.value)}`,
-        `Total Tagihan: ${formatRupiah(grandTotalAmount.value)}`,
-        '------------------------------',
-        `Metode: ${methodLabel}`,
-        `Pembayaran: ${paymentType.value === 'dp' ? 'DP (Uang Muka)' : 'Lunas'}`,
-        `Total yang Dibayar: ${formatRupiah(payableAmount.value)}`,
-        ...(paymentType.value === 'dp' && remainingAmount > 0
-            ? [`Sisa Tagihan: ${formatRupiah(remainingAmount)}`]
-            : []),
-        '',
-        'Berikut bukti pembayarannya:',
-    ];
-
-    return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
-});
+const whatsappConfirmUrl = computed(() =>
+    buildBookingWhatsAppUrl({
+        bookingCode: bookingCode.value,
+        phone: user.value?.phone,
+        parentName: user.value?.name,
+        childName: user.value?.child_name,
+        childBirthDate: user.value?.child_birth_date,
+        visitDate: form.visitDate,
+        visitTime: form.visitTime,
+        notes: form.notes,
+        treatments: selectedTreatments.value.map((item) => ({
+            title: item.title,
+            priceAmount: Number(item.price.replace(/\D/g, '') || 0),
+        })),
+        subtotalAmount: subtotalAmount.value,
+        voucherCode: appliedVoucher.value,
+        discountPercent: discountPercent.value,
+        discountAmount: discountAmount.value,
+        taxAmount: taxAmount.value,
+        totalAmount: grandTotalAmount.value,
+        paymentMethod: paymentMethod.value,
+        paymentType: paymentType.value,
+        paidAmount: payableAmount.value,
+    }),
+);
 
 const submitPaymentConfirmation = () => {
-    if (isPaymentExpired.value) return;
+    if (isPaymentExpired.value || confirmUnlockRemaining.value > 0) return;
+    submitError.value = '';
     showPaidConfirmModal.value = true;
 };
 
 const confirmPaidAndOpenWhatsApp = () => {
-    showPaidConfirmModal.value = false;
-    paymentSubmitted.value = true;
+    if (submittingBooking.value) return;
     window.open(whatsappConfirmUrl.value, '_blank', 'noopener,noreferrer');
+
+    router.post(
+        route('user.booking.store'),
+        {
+            booking_code: bookingCode.value,
+            treatments: selectedTreatments.value.map((item) => ({
+                id: item.id,
+                title: item.title,
+                price_amount: Number(item.price.replace(/\D/g, '') || 0),
+                duration: item.duration,
+            })),
+            visit_date: form.visitDate,
+            visit_time: form.visitTime,
+            notes: form.notes.trim(),
+            voucher_code: appliedVoucher.value || null,
+            payment_type: paymentType.value,
+            payment_method: paymentMethod.value,
+        },
+        {
+            onStart: () => {
+                submittingBooking.value = true;
+                submitError.value = '';
+            },
+            onSuccess: () => {
+                showPaidConfirmModal.value = false;
+                paymentSubmitted.value = true;
+                clearBookingDraft();
+            },
+            onError: (serverErrors) => {
+                submitError.value = Object.values(serverErrors)[0] ?? 'Gagal menyimpan pesanan. Silakan periksa kembali data Anda.';
+            },
+            onFinish: () => {
+                submittingBooking.value = false;
+            },
+        },
+    );
 };
 
 const restartExpiredBooking = () => {
@@ -634,6 +654,12 @@ const prevStep = () => {
     if (currentStep.value === 1) {
         clearBookingDraft();
         router.visit(route('user.layanan'));
+        return;
+    }
+    if (currentStep.value === 5 && !paymentSubmitted.value) {
+        paymentDeadlineMs.value = 0;
+        bookingCode.value = '';
+        currentStep.value = 3;
         return;
     }
     if (currentStep.value > 1 && !paymentSubmitted.value) {
@@ -1527,20 +1553,33 @@ const goToStep = (step: number) => {
                     <div v-else class="grid grid-cols-[2fr_3fr] gap-3">
                         <button
                             type="button"
-                            class="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-[#0f2342] shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-200"
+                            class="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/90 px-4 py-2.5 text-sm font-bold text-rose-700 shadow-sm transition hover:bg-rose-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-200"
                             @click="prevStep"
                         >
-                            <ArrowLeft class="h-4 w-4 shrink-0" aria-hidden="true" />
-                            <span>Kembali</span>
+                            <X class="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>Batal</span>
                         </button>
 
                         <button
                             type="button"
-                            class="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                            :disabled="confirmUnlockRemaining > 0"
+                            class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-bold transition focus:outline-none focus-visible:ring-2"
+                            :class="
+                                confirmUnlockRemaining > 0
+                                    ? 'cursor-not-allowed bg-slate-200 text-slate-500'
+                                    : 'cursor-pointer bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 focus-visible:ring-emerald-300'
+                            "
                             @click="submitPaymentConfirmation"
                         >
-                            <CheckCircle2 class="h-4 w-4 shrink-0" aria-hidden="true" />
-                            <span>Saya Sudah Bayar</span>
+                            <Clock v-if="confirmUnlockRemaining > 0" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <CheckCircle2 v-else class="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>
+                                {{
+                                    confirmUnlockRemaining > 0
+                                        ? `Saya Sudah Bayar (${confirmUnlockRemaining}d)`
+                                        : 'Saya Sudah Bayar'
+                                }}
+                            </span>
                         </button>
                     </div>
                 </div>
@@ -1608,10 +1647,13 @@ const goToStep = (step: number) => {
                     </span>
                 </div>
 
+                <InputError class="mt-2.5" :message="submitError" />
+
                 <div class="mt-4 grid grid-cols-[2fr_3fr] gap-2.5">
                     <button
                         type="button"
-                        class="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center rounded-xl border border-slate-300/90 bg-white px-4 py-2 text-sm font-bold text-[#0f2342] transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-200"
+                        :disabled="submittingBooking"
+                        class="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center rounded-xl border border-slate-300/90 bg-white px-4 py-2 text-sm font-bold text-[#0f2342] transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-200 disabled:cursor-not-allowed disabled:opacity-60"
                         @click="showPaidConfirmModal = false"
                     >
                         Belum
@@ -1619,11 +1661,12 @@ const goToStep = (step: number) => {
 
                     <button
                         type="button"
-                        class="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                        :disabled="submittingBooking"
+                        class="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-60"
                         @click="confirmPaidAndOpenWhatsApp"
                     >
                         <MessageCircle class="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>Kirim ke WA</span>
+                        <span>{{ submittingBooking ? 'Menyimpan...' : 'Kirim ke WA' }}</span>
                     </button>
                 </div>
             </div>

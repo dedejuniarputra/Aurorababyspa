@@ -3,7 +3,7 @@ import LayananIcon from '@/components/LayananIcon.vue';
 import UserAvatar from '@/components/UserAvatar.vue';
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { ArrowLeft, History, Home, User } from 'lucide-vue-next';
+import { ArrowLeft, Home, ScrollText, User } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 defineProps<{
@@ -11,6 +11,7 @@ defineProps<{
     hideHeader?: boolean;
     fullBleed?: boolean;
     backHref?: string;
+    onBack?: () => void;
 }>();
 
 const page = usePage<{ auth: SharedData['auth'] }>();
@@ -19,7 +20,7 @@ const user = computed(() => page.props.auth.user);
 const menuItems = [
     { label: 'Home', route: 'dashboard', path: '/dashboard', icon: Home },
     { label: 'Layanan', route: 'user.layanan', path: '/user/layanan', icon: LayananIcon },
-    { label: 'Riwayat', route: 'user.riwayat', path: '/user/riwayat', icon: History },
+    { label: 'Riwayat', route: 'user.riwayat', path: '/user/riwayat', icon: ScrollText },
     { label: 'Profile', route: 'user.profile', path: '/user/profile', icon: User },
 ];
 
@@ -33,10 +34,20 @@ const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
             class="sticky top-0 z-30 border-b border-sky-100 bg-white/95 shadow-sm shadow-sky-900/5 backdrop-blur"
         >
             <div
-                v-if="backHref"
+                v-if="backHref || onBack"
                 class="mx-auto flex h-14 w-full max-w-5xl items-center gap-2.5 px-3 sm:h-16 sm:px-6"
             >
+                <button
+                    v-if="onBack"
+                    type="button"
+                    aria-label="Kembali"
+                    class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#0f2342] transition hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-200"
+                    @click="onBack"
+                >
+                    <ArrowLeft class="h-5 w-5" aria-hidden="true" />
+                </button>
                 <Link
+                    v-else-if="backHref"
                     :href="backHref"
                     aria-label="Kembali"
                     class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#0f2342] transition hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-200"
