@@ -81,13 +81,14 @@ const submitProfile = () => {
 
     <UserLayout title="Profile" hide-header>
         <div class="mx-auto w-full max-w-4xl space-y-4 sm:space-y-5">
-            <h1 class="font-hero text-xl font-bold text-[#0f2342] sm:text-2xl">
+            <h1 data-user-gsap class="font-hero text-xl font-bold text-[#0f2342] sm:text-2xl">
                 Profil
             </h1>
 
             <form id="user-profile-form" novalidate class="space-y-4 sm:space-y-5" @submit.prevent="submitProfile">
                 <section
                     aria-labelledby="profile-photo-heading"
+                    data-user-gsap
                     class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1b75bc] to-[#0e5a96] p-4 text-white shadow-[0_8px_24px_-8px_rgba(27,117,188,0.18)] sm:p-6"
                 >
                     <div aria-hidden="true" class="pointer-events-none absolute inset-0 select-none">
@@ -138,7 +139,7 @@ const submitProfile = () => {
                 </section>
 
                 <div class="grid gap-5 lg:grid-cols-2 lg:items-stretch">
-                    <section aria-labelledby="parent-info-heading" class="flex flex-col">
+                    <section aria-labelledby="parent-info-heading" data-user-gsap class="flex flex-col">
                         <div class="mb-2.5 flex items-center gap-2 px-1">
                             <span
                                 class="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-100/80 text-[#c94270]"
@@ -201,7 +202,7 @@ const submitProfile = () => {
                         </div>
                     </section>
 
-                    <section aria-labelledby="child-info-heading" class="flex flex-col">
+                    <section aria-labelledby="child-info-heading" data-user-gsap class="flex flex-col">
                         <div class="mb-2.5 flex items-center gap-2 px-1">
                             <span
                                 class="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-100/80 text-[#1b75bc]"
@@ -316,7 +317,7 @@ const submitProfile = () => {
                 </div>
             </form>
 
-            <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div data-user-gsap class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <Link
                     :href="route('logout')"
                     method="post"

@@ -2,10 +2,11 @@
 import Modal from '@/components/Modal.vue';
 import UserAvatar from '@/components/UserAvatar.vue';
 import UserLayout from '@/layouts/UserLayout.vue';
+import { animateSoftReveal } from '@/lib/userPageMotion';
 import type { SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { Baby, Calendar, Check, Gift, Heart, Image as ImageIcon, Info, User, X } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 type CardType = 'mom' | 'baby';
 
@@ -85,6 +86,15 @@ const clampStamps = (value: number) => Math.min(TOTAL_STAMPS, Math.max(0, Math.f
 const page = usePage<{ auth: SharedData['auth'] }>();
 const user = computed(() => page.props.auth.user);
 const activeCard = ref<CardType>('baby');
+const medicalCardRef = ref<HTMLElement | null>(null);
+const stampSectionRef = ref<HTMLElement | null>(null);
+
+watch(activeCard, () => {
+    nextTick(() => {
+        animateSoftReveal(medicalCardRef.value);
+        animateSoftReveal(stampSectionRef.value);
+    });
+});
 const momFilled = computed(() => clampStamps(props.momStamps));
 const babyFilled = computed(() => clampStamps(props.babyStamps));
 const filledStamps = computed(() => (activeCard.value === 'mom' ? momFilled.value : babyFilled.value));
@@ -235,7 +245,7 @@ watch(filledStamps, (value, prev) => {
                     />
                 </div>
 
-                <div class="relative z-10 flex items-center justify-between gap-3">
+                <div data-user-gsap class="relative z-10 flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <h1
                             id="loyalty-card-heading"
@@ -262,7 +272,7 @@ watch(filledStamps, (value, prev) => {
                     </Link>
                 </div>
 
-                <div class="relative z-10 mt-4 rounded-xl bg-black/15 p-3.5 ring-1 ring-white/15 backdrop-blur-sm sm:p-4">
+                <div ref="medicalCardRef" data-user-gsap class="relative z-10 mt-4 rounded-xl bg-black/15 p-3.5 ring-1 ring-white/15 backdrop-blur-sm sm:p-4">
                     <div class="flex items-center justify-between gap-3 sm:gap-4">
                         <div class="min-w-0 flex-1">
                             <span class="inline-flex rounded-md bg-[#fde68a] px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-[#5c3d00] sm:px-3 sm:text-[11px]">
@@ -338,6 +348,7 @@ watch(filledStamps, (value, prev) => {
                 <div
                     role="tablist"
                     aria-label="Pilih Kartu Rekam Medis Loyalty"
+                    data-user-gsap
                     class="grid grid-cols-2 gap-1.5 rounded-2xl border border-sky-100 bg-[#f8fbff] p-1"
                 >
                     <button
@@ -373,7 +384,7 @@ watch(filledStamps, (value, prev) => {
                     </button>
                 </div>
 
-                <div>
+                <div ref="stampSectionRef" data-user-gsap>
                     <div class="mb-3 flex items-center justify-between gap-2">
                         <h2 class="font-heading text-sm font-semibold text-[#0f2342]">
                             Stempel digital &middot; {{ filledStamps }}/{{ TOTAL_STAMPS }}
@@ -497,7 +508,7 @@ watch(filledStamps, (value, prev) => {
                     </div>
                 </div>
 
-                <section aria-labelledby="articles-heading" class="border-t border-slate-100 pt-5">
+                <section aria-labelledby="articles-heading" data-user-gsap class="border-t border-slate-100 pt-5">
                     <div class="mb-3 flex items-center justify-between gap-2">
                         <h2 id="articles-heading" class="font-heading text-base font-semibold text-[#0f2342]">
                             Artikel

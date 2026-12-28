@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import LayananIcon from '@/components/LayananIcon.vue';
 import UserAvatar from '@/components/UserAvatar.vue';
+import { animateUserPageEnter, markBackNavigation } from '@/lib/userPageMotion';
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
+import type gsap from 'gsap';
 import { ArrowLeft, Home, ScrollText, User } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 
-defineProps<{
+const props = defineProps<{
     title?: string;
     hideHeader?: boolean;
     fullBleed?: boolean;
@@ -16,6 +18,21 @@ defineProps<{
 
 const page = usePage<{ auth: SharedData['auth'] }>();
 const user = computed(() => page.props.auth.user);
+const mainRef = ref<HTMLElement | null>(null);
+let gsapCtx: gsap.Context | null = null;
+
+onMounted(() => {
+    gsapCtx = animateUserPageEnter(mainRef.value, page.url);
+});
+
+onUnmounted(() => {
+    gsapCtx?.revert();
+});
+
+const handleOnBack = (): void => {
+    markBackNavigation();
+    props.onBack?.();
+};
 
 const menuItems = [
     { label: 'Home', route: 'dashboard', path: '/dashboard', icon: Home },
@@ -28,7 +45,7 @@ const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
 </script>
 
 <template>
-    <div class="min-h-dvh bg-[#f3f8fe] font-nunito text-slate-800">
+    <div class="min-h-dvh overflow-x-clip bg-[#f3f8fe] font-nunito text-slate-800">
         <header
             v-if="!hideHeader"
             class="sticky top-0 z-30 border-b border-sky-100 bg-white/95 shadow-sm shadow-sky-900/5 backdrop-blur"
@@ -42,7 +59,7 @@ const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
                     type="button"
                     aria-label="Kembali"
                     class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#0f2342] transition hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-200"
-                    @click="onBack"
+                    @click="handleOnBack"
                 >
                     <ArrowLeft class="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -51,6 +68,7 @@ const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
                     :href="backHref"
                     aria-label="Kembali"
                     class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#0f2342] transition hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-200"
+                    @click="markBackNavigation"
                 >
                     <ArrowLeft class="h-5 w-5" aria-hidden="true" />
                 </Link>
@@ -96,6 +114,7 @@ const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
         </header>
 
         <main
+            ref="mainRef"
             :class="
                 fullBleed
                     ? 'mx-auto w-full max-w-xl pb-24 sm:px-6 sm:pt-6'

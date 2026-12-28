@@ -3,10 +3,11 @@ import LayananIcon from '@/components/LayananIcon.vue';
 import UserLayout from '@/layouts/UserLayout.vue';
 import { buildBookingWhatsAppUrl } from '@/lib/bookingWhatsApp';
 import { formatChildAge, formatIndonesianDate, formatIndonesianWeekday, formatRupiah } from '@/lib/dateFormat';
+import { animateSlide, animateSoftReveal } from '@/lib/userPageMotion';
 import type { SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { Calendar, CheckCircle2, ChevronRight, Clock, Info, MessageCircle, ReceiptText, Sparkles } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 
 interface BookingTreatmentRow {
     id: string;
@@ -49,6 +50,17 @@ const flashSuccess = computed(() => page.props.flash?.success);
 type StatusFilter = 'all' | 'pending' | 'verified';
 const activeFilter = ref<StatusFilter>('all');
 const selectedBooking = ref<BookingRecord | null>(null);
+const detailRef = ref<HTMLElement | null>(null);
+const listRef = ref<HTMLElement | null>(null);
+
+watch(activeFilter, () => {
+    nextTick(() => {
+        const targets = listRef.value?.querySelectorAll('[data-user-gsap="booking-card"], [data-user-gsap="empty-state"]');
+        if (targets && targets.length > 0) {
+            animateSoftReveal(targets);
+        }
+    });
+});
 
 const pendingCount = computed(() => props.bookings.filter((b) => b.status === 'pending').length);
 const verifiedCount = computed(() => props.bookings.filter((b) => b.status === 'verified').length);
@@ -88,6 +100,9 @@ const formatTreatmentSummary = (treatments: BookingTreatmentRow[]): string => {
 
 const openDetail = (booking: BookingRecord | null): void => {
     selectedBooking.value = booking;
+    nextTick(() => {
+        animateSlide(booking ? detailRef.value : listRef.value, booking ? 'forward' : 'back');
+    });
     if (typeof window !== 'undefined') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -128,7 +143,7 @@ const buildAdminWhatsAppUrl = (booking: BookingRecord): string =>
         :on-back="selectedBooking ? () => openDetail(null) : undefined"
     >
         <!-- Detail Struk Dalam Halaman -->
-        <div v-if="selectedBooking" class="mx-auto w-full max-w-md space-y-2.5">
+        <div v-if="selectedBooking" ref="detailRef" class="mx-auto w-full max-w-md space-y-2.5">
             <div
                 class="flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-extrabold uppercase tracking-wider sm:text-xs"
                 :class="
@@ -290,7 +305,7 @@ const buildAdminWhatsAppUrl = (booking: BookingRecord): string =>
         </div>
 
         <!-- Daftar Riwayat Pesanan -->
-        <div v-else class="mx-auto w-full max-w-3xl space-y-4">
+        <div v-else ref="listRef" class="mx-auto w-full max-w-3xl space-y-4">
             <div
                 v-if="flashSuccess"
                 class="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-4 py-3 text-xs font-semibold text-emerald-800 sm:text-[13px]"
@@ -299,7 +314,7 @@ const buildAdminWhatsAppUrl = (booking: BookingRecord): string =>
                 <span>{{ flashSuccess }}</span>
             </div>
 
-            <div class="grid grid-cols-3 gap-2">
+            <div data-user-gsap class="grid grid-cols-3 gap-2">
                 <button
                     v-for="tab in filterTabs"
                     :key="tab.value"
@@ -320,6 +335,7 @@ const buildAdminWhatsAppUrl = (booking: BookingRecord): string =>
                 <article
                     v-for="booking in filteredBookings"
                     :key="booking.id"
+                    data-user-gsap="booking-card"
                     class="rounded-2xl border border-sky-100/90 bg-white p-3.5 shadow-[0_6px_18px_-6px_rgba(27,117,188,0.1)] transition hover:border-sky-200 sm:p-4"
                 >
                     <div class="flex items-center justify-between gap-2">
@@ -381,6 +397,7 @@ const buildAdminWhatsAppUrl = (booking: BookingRecord): string =>
 
             <div
                 v-else-if="activeFilter !== 'all'"
+                data-user-gsap="empty-state"
                 class="px-5 py-14 text-center"
             >
                 <ReceiptText class="mx-auto h-10 w-10 text-slate-300" aria-hidden="true" />
@@ -395,6 +412,7 @@ const buildAdminWhatsAppUrl = (booking: BookingRecord): string =>
 
             <div
                 v-else
+                data-user-gsap="empty-state"
                 class="rounded-2xl border border-dashed border-sky-200 bg-white px-5 py-10 text-center shadow-[0_6px_18px_-6px_rgba(27,117,188,0.08)]"
             >
                 <ReceiptText class="mx-auto h-10 w-10 text-sky-300" aria-hidden="true" />

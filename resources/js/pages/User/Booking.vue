@@ -18,6 +18,7 @@ import {
     type TreatmentCategory,
     type TreatmentItem,
 } from '@/lib/treatmentFilter';
+import { animateSlide, markBackNavigation } from '@/lib/userPageMotion';
 import type { SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import {
@@ -42,7 +43,7 @@ import {
     User,
     X,
 } from 'lucide-vue-next';
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 
 const props = defineProps<{
     treatmentId?: string | null;
@@ -653,6 +654,7 @@ const prevStep = () => {
     clearErrors();
     if (currentStep.value === 1) {
         clearBookingDraft();
+        markBackNavigation();
         router.visit(route('user.layanan'));
         return;
     }
@@ -672,6 +674,18 @@ const goToStep = (step: number) => {
     clearErrors();
     currentStep.value = step;
 };
+
+const stepContainerRef = ref<HTMLElement | null>(null);
+
+watch(currentStep, (next, prev) => {
+    if (!isDraftReady.value || next === prev) return;
+    nextTick(() => {
+        animateSlide(stepContainerRef.value, next < prev ? 'back' : 'forward');
+        if (typeof window !== 'undefined') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+});
 </script>
 
 <template>
@@ -681,6 +695,7 @@ const goToStep = (step: number) => {
         <div class="mx-auto w-full max-w-3xl space-y-4 sm:space-y-5">
             <nav
                 aria-label="Alur booking"
+                data-user-gsap
                 class="rounded-2xl border border-sky-100/90 bg-white px-2.5 py-3.5 shadow-[0_6px_18px_-6px_rgba(27,117,188,0.1)] sm:px-6 sm:py-4"
             >
                 <ol class="grid grid-cols-5 items-start">
@@ -737,8 +752,9 @@ const goToStep = (step: number) => {
                 </ol>
             </nav>
 
-            <section
-                v-if="currentStep === 1"
+            <div ref="stepContainerRef" data-user-gsap>
+                <section
+                    v-if="currentStep === 1"
                 class="space-y-3 rounded-2xl border border-sky-100/90 bg-white p-4 shadow-[0_6px_18px_-6px_rgba(27,117,188,0.1)] sm:p-5"
             >
                 <div class="flex items-center justify-between gap-3">
@@ -1584,9 +1600,11 @@ const goToStep = (step: number) => {
                     </div>
                 </div>
             </div>
+            </div>
 
             <div
                 v-if="currentStep < 5"
+                data-user-gsap
                 class="grid grid-cols-[2fr_3fr] gap-3"
             >
                 <button
