@@ -44,6 +44,12 @@ const isMobileMenuOpen = ref(false);
 const hasScrolled = ref(false);
 const showBackToTop = ref(false);
 const currentYear = new Date().getFullYear();
+const waWidgetRef = ref<HTMLElement | null>(null);
+const isWaBubbleOpen = ref(false);
+let waTouchStartX = 0;
+let waTouchStartY = 0;
+let waSwiped = false;
+let lastWaPointerType = 'mouse';
 let gsapCtx: gsap.Context | null = null;
 
 gsap.registerPlugin(ScrollTrigger);
@@ -76,9 +82,72 @@ const handleScroll = () => {
     }
 };
 
+const handleOutsidePointerDown = (event: PointerEvent) => {
+    if (!isWaBubbleOpen.value || !waWidgetRef.value) return;
+    if (!waWidgetRef.value.contains(event.target as Node)) {
+        isWaBubbleOpen.value = false;
+    }
+};
+
+const handleWaPointerEnter = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch') {
+        isWaBubbleOpen.value = true;
+    }
+};
+
+const handleWaPointerLeave = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch') {
+        isWaBubbleOpen.value = false;
+    }
+};
+
+const handleWaFocusOut = (event: FocusEvent) => {
+    if (!waWidgetRef.value?.contains(event.relatedTarget as Node | null)) {
+        isWaBubbleOpen.value = false;
+    }
+};
+
+const handleWaTouchStart = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    if (!touch) return;
+    waTouchStartX = touch.clientX;
+    waTouchStartY = touch.clientY;
+    waSwiped = false;
+};
+
+const handleWaTouchEnd = (event: TouchEvent) => {
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - waTouchStartX;
+    const dy = touch.clientY - waTouchStartY;
+
+    if (Math.abs(dx) > 18 && Math.abs(dx) > Math.abs(dy)) {
+        waSwiped = true;
+        isWaBubbleOpen.value = dx < 0;
+    }
+};
+
+const handleWaPointerDown = (event: PointerEvent) => {
+    lastWaPointerType = event.pointerType;
+};
+
+const handleWaButtonClick = (event: MouseEvent) => {
+    if (waSwiped) {
+        waSwiped = false;
+        event.preventDefault();
+        return;
+    }
+
+    if (lastWaPointerType === 'touch' && !isWaBubbleOpen.value) {
+        event.preventDefault();
+        isWaBubbleOpen.value = true;
+    }
+};
+
 onMounted(() => {
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('pointerdown', handleOutsidePointerDown, { passive: true });
 
     gsapCtx = gsap.context(() => {
         gsap.timeline({ defaults: { ease: 'power3.out' } })
@@ -189,6 +258,7 @@ onMounted(() => {
 
 onUnmounted(() => {
     window.removeEventListener('scroll', handleScroll);
+    window.removeEventListener('pointerdown', handleOutsidePointerDown);
     gsapCtx?.revert();
 });
 
@@ -381,7 +451,7 @@ const scrollToTop = () => {
                                 </div>
                                 <div>
                                     <p class="text-xl font-extrabold tracking-tight text-[#0f2342] sm:text-[34px]">
-                                        6+
+                                        8+
                                     </p>
                                     <p class="mt-0.5 whitespace-nowrap text-[10px] font-bold leading-snug text-[#c94270] sm:mt-1 sm:text-sm">
                                         Tahun Berpengalaman
@@ -719,7 +789,7 @@ const scrollToTop = () => {
             </div>
         </footer>
 
-        <div class="fixed bottom-3 right-3 z-40 flex flex-col items-center gap-2 sm:bottom-6 sm:right-6 sm:gap-3">
+        <div class="fixed bottom-3 right-3 z-40 flex flex-col items-end gap-2 sm:bottom-6 sm:right-6 sm:gap-3">
             <Transition
                 enter-active-class="transition duration-300 ease-out"
                 enter-from-class="translate-y-2 opacity-0"
@@ -732,30 +802,73 @@ const scrollToTop = () => {
                     v-if="showBackToTop"
                     type="button"
                     aria-label="Kembali ke atas"
-                    class="flex h-9 w-9 items-center justify-center rounded-full border border-sky-200 bg-white/95 text-[#0277b6] shadow-md shadow-sky-900/10 backdrop-blur-sm transition hover:scale-105 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2 sm:h-11 sm:w-11"
+                    class="mr-1 flex h-9 w-9 items-center justify-center rounded-full border border-sky-200 bg-white/95 text-[#0277b6] shadow-md shadow-sky-900/10 backdrop-blur-sm transition hover:scale-105 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2 sm:h-10 sm:w-10"
                     @click="scrollToTop"
                 >
-                    <ArrowUp class="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+                    <ArrowUp class="h-4 w-4 sm:h-[18px] sm:w-[18px]" aria-hidden="true" />
                 </button>
             </Transition>
 
-            <a
-                :href="whatsappUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Hubungi Admin via WhatsApp"
-                class="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#25D366] to-[#128C7E] text-white shadow-md shadow-emerald-500/25 ring-2 ring-emerald-500/15 transition duration-200 hover:scale-105 hover:shadow-xl hover:shadow-emerald-500/35 focus:outline-none focus:ring-4 focus:ring-emerald-300 sm:h-14 sm:w-14 sm:shadow-lg sm:shadow-emerald-500/30 sm:ring-4"
+            <div
+                ref="waWidgetRef"
+                class="flex touch-pan-y items-center justify-end gap-2"
+                @pointerenter="handleWaPointerEnter"
+                @pointerleave="handleWaPointerLeave"
+                @focusin="isWaBubbleOpen = true"
+                @focusout="handleWaFocusOut"
+                @touchstart.passive="handleWaTouchStart"
+                @touchend="handleWaTouchEnd"
             >
-                <svg
-                    class="h-5 w-5 fill-current sm:h-7 sm:w-7"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
+                <Transition
+                    enter-active-class="transition duration-300 ease-out"
+                    enter-from-class="translate-x-4 scale-95 opacity-0"
+                    enter-to-class="translate-x-0 scale-100 opacity-100"
+                    leave-active-class="transition duration-200 ease-in"
+                    leave-from-class="translate-x-0 scale-100 opacity-100"
+                    leave-to-class="translate-x-4 scale-95 opacity-0"
                 >
-                    <path
-                        d="M12.04 2a9.94 9.94 0 0 0-8.46 15.16L2 22l4.98-1.54A9.96 9.96 0 1 0 12.04 2Zm0 18.14a8.18 8.18 0 0 1-4.17-1.14l-.3-.18-2.95.91.94-2.87-.19-.31a8.18 8.18 0 1 1 6.67 3.59Zm4.49-6.13c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.12-.17.25-.63.8-.78.96-.14.17-.28.19-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.22-1.46-1.36-1.7-.15-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.17 0-.43.06-.66.31-.22.25-.86.84-.86 2.05s.88 2.38 1 2.54c.13.17 1.73 2.64 4.19 3.7.59.25 1.04.41 1.4.52.59.19 1.12.16 1.54.1.47-.07 1.46-.6 1.66-1.17.21-.58.21-1.07.15-1.17-.07-.11-.23-.17-.48-.29Z"
-                    />
-                </svg>
-            </a>
+                    <a
+                        v-if="isWaBubbleOpen"
+                        :href="whatsappUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="flex h-11 items-center gap-2 rounded-full border border-sky-100 bg-white/95 pl-1.5 pr-3.5 shadow-[0_8px_24px_-6px_rgba(15,35,66,0.18)] backdrop-blur-md transition hover:border-emerald-200 hover:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-300 sm:h-12 sm:gap-2.5 sm:pl-2 sm:pr-4"
+                    >
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[#128C7E] ring-1 ring-emerald-200/80 sm:h-8 sm:w-8">
+                            <MessageCircle class="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+                        </span>
+                        <span class="text-left leading-tight">
+                            <span class="block text-[10px] font-medium text-slate-500 sm:text-[11px]">
+                                Jika ada pertanyaan?
+                            </span>
+                            <span class="block text-xs font-extrabold text-[#128C7E] sm:text-[13px]">
+                                Chat Saja...
+                            </span>
+                        </span>
+                    </a>
+                </Transition>
+
+                <a
+                    :href="whatsappUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Hubungi Admin via WhatsApp"
+                    :aria-expanded="isWaBubbleOpen"
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#25D366] to-[#128C7E] text-white shadow-md shadow-emerald-500/25 ring-2 ring-emerald-500/15 transition duration-200 hover:scale-105 hover:shadow-xl hover:shadow-emerald-500/35 focus:outline-none focus:ring-4 focus:ring-emerald-300 sm:h-12 sm:w-12 sm:shadow-lg sm:shadow-emerald-500/30 sm:ring-[3px]"
+                    @pointerdown="handleWaPointerDown"
+                    @click="handleWaButtonClick"
+                >
+                    <svg
+                        class="h-5 w-5 fill-current sm:h-6 sm:w-6"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M12.04 2a9.94 9.94 0 0 0-8.46 15.16L2 22l4.98-1.54A9.96 9.96 0 1 0 12.04 2Zm0 18.14a8.18 8.18 0 0 1-4.17-1.14l-.3-.18-2.95.91.94-2.87-.19-.31a8.18 8.18 0 1 1 6.67 3.59Zm4.49-6.13c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.12-.17.25-.63.8-.78.96-.14.17-.28.19-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.22-1.46-1.36-1.7-.15-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.17 0-.43.06-.66.31-.22.25-.86.84-.86 2.05s.88 2.38 1 2.54c.13.17 1.73 2.64 4.19 3.7.59.25 1.04.41 1.4.52.59.19 1.12.16 1.54.1.47-.07 1.46-.6 1.66-1.17.21-.58.21-1.07.15-1.17-.07-.11-.23-.17-.48-.29Z"
+                        />
+                    </svg>
+                </a>
+            </div>
         </div>
     </div>
 </template>
