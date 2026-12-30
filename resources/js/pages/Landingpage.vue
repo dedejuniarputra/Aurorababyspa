@@ -3,7 +3,8 @@ import CuteStarIcon from '@/components/CuteStarIcon.vue';
 import LayananIcon from '@/components/LayananIcon.vue';
 import LayananPage from '@/pages/Layanan/layananpage.vue';
 import TestimoniPage from '@/pages/Testimoni/testimonipage.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import type { SharedData } from '@/types';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -23,11 +24,18 @@ import {
     ShieldCheck,
     X,
 } from 'lucide-vue-next';
-import { onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 
-defineProps<{
+const props = defineProps<{
     dashboardUrl?: string | null;
 }>();
+
+const page = usePage<{ auth: SharedData['auth'] }>();
+const authActionLabel = computed(() => {
+    if (!props.dashboardUrl) return 'Masuk / Daftar';
+    const role = page.props.auth?.user?.role;
+    return role === 'superadmin' || role === 'admin' ? 'Dashboard' : 'Home';
+});
 
 const navItems = [
     { id: 'beranda', label: 'Beranda', icon: Home },
@@ -337,7 +345,7 @@ const scrollToTop = () => {
                     class="hidden items-center gap-2 rounded-lg bg-[#1b75bc] px-4 py-2 font-nunito text-sm font-bold text-white shadow-sm transition hover:bg-[#155f99] focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2 md:inline-flex lg:justify-self-end lg:px-5"
                 >
                     <LogIn class="h-4 w-4" aria-hidden="true" />
-                    <span>{{ dashboardUrl ? 'Dashboard' : 'Masuk / Daftar' }}</span>
+                    <span>{{ authActionLabel }}</span>
                 </Link>
 
                 <button
@@ -391,7 +399,7 @@ const scrollToTop = () => {
                             @click="isMobileMenuOpen = false"
                         >
                             <LogIn class="h-4 w-4" aria-hidden="true" />
-                            <span>{{ dashboardUrl ? 'Dashboard' : 'Masuk / Daftar' }}</span>
+                            <span>{{ authActionLabel }}</span>
                         </Link>
                     </div>
                 </div>

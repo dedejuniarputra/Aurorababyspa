@@ -27,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
         ]);
 
-        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->dashboardUrl() ?? route('dashboard', absolute: false));
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->dashboardUrl() ?? route('user.home', absolute: false));
 
         // Redirect initial guest hits to login; block repeated direct probes with 403.
         $middleware->redirectGuestsTo(function (Request $request) {

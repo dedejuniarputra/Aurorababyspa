@@ -88,8 +88,8 @@ class User extends Authenticatable implements MustVerifyEmail
         return match ($this->role) {
             self::ROLE_SUPERADMIN => 'superadmin.dashboard',
             self::ROLE_ADMIN => 'admin.dashboard',
-            self::ROLE_KARYAWAN => 'karyawan.dashboard',
-            default => 'dashboard',
+            self::ROLE_KARYAWAN => 'karyawan.home',
+            default => 'user.home',
         };
     }
 

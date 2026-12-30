@@ -1547,7 +1547,7 @@ watch(currentStep, (next, prev) => {
                             Kembali ke Layanan
                         </Link>
                         <Link
-                            :href="route('dashboard')"
+                            :href="route('user.home')"
                             class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#1b75bc] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#155f99]"
                             @click="clearBookingDraft"
                         >

@@ -2,9 +2,10 @@
 import InputError from '@/components/InputError.vue';
 import UserAvatar from '@/components/UserAvatar.vue';
 import UserLayout from '@/layouts/UserLayout.vue';
+import { confirmAndLogout } from '@/lib/authPrompt';
 import { formatChildAge, toLocalIsoDate } from '@/lib/dateFormat';
 import type { SharedData } from '@/types';
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { Baby, LogOut, Save, User } from 'lucide-vue-next';
 import { computed } from 'vue';
 
@@ -318,15 +319,14 @@ const submitProfile = () => {
             </form>
 
             <div data-user-gsap class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <Link
-                    :href="route('logout')"
-                    method="post"
-                    as="button"
+                <button
+                    type="button"
                     class="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-5 py-2.5 text-sm font-bold text-rose-600 shadow-sm transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-200 sm:w-auto"
+                    @click="confirmAndLogout"
                 >
                     <LogOut class="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Keluar dari Akun</span>
-                </Link>
+                </button>
 
                 <button
                     type="submit"

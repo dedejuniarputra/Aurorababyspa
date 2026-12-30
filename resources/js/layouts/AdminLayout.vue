@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import Dropdown from '@/components/Dropdown.vue';
 import LayananIcon from '@/components/LayananIcon.vue';
+import { confirmAndLogout } from '@/lib/authPrompt';
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { ChevronDown, LayoutDashboard, LogOut, Menu, Users, X } from 'lucide-vue-next';
+import { ChevronDown, Home, LayoutDashboard, LogOut, Menu, Users, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 const props = defineProps<{
@@ -35,9 +36,9 @@ const ROLE_PANELS = {
     },
     karyawan: {
         panelLabel: 'Panel Karyawan',
-        homeRoute: 'karyawan.dashboard',
+        homeRoute: 'karyawan.home',
         menuItems: [
-            { label: 'Dashboard', route: 'karyawan.dashboard', path: '/karyawan/dashboard', icon: LayoutDashboard },
+            { label: 'Home', route: 'karyawan.home', path: '/karyawan/home', icon: Home },
         ],
     },
 } as const;
@@ -110,15 +111,14 @@ const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
             </nav>
 
             <div class="shrink-0 border-t border-white/15 p-3">
-                <Link
-                    :href="route('logout')"
-                    method="post"
-                    as="button"
-                    class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-bold text-rose-300 transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/60"
+                <button
+                    type="button"
+                    class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-bold text-rose-300 transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/60"
+                    @click="confirmAndLogout"
                 >
                     <LogOut class="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Keluar</span>
-                </Link>
+                </button>
             </div>
         </aside>
 
@@ -176,15 +176,14 @@ const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
                             <p class="truncate text-sm font-bold text-[#0f2342]">{{ user?.name }}</p>
                             <p class="truncate text-xs text-slate-500">{{ user?.email }}</p>
                         </div>
-                        <Link
-                            :href="route('logout')"
-                            method="post"
-                            as="button"
-                            class="flex w-full items-center gap-2 px-4 py-2 text-start text-sm font-semibold text-rose-600 transition hover:bg-rose-50 focus:bg-rose-50 focus:outline-none"
+                        <button
+                            type="button"
+                            class="flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-start text-sm font-semibold text-rose-600 transition hover:bg-rose-50 focus:bg-rose-50 focus:outline-none"
+                            @click="confirmAndLogout"
                         >
                             <LogOut class="h-4 w-4 shrink-0" aria-hidden="true" />
                             <span>Keluar</span>
-                        </Link>
+                        </button>
                     </template>
                 </Dropdown>
             </header>

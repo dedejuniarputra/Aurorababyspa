@@ -15,18 +15,16 @@ Route::get('/app', function (Request $request) {
         : redirect()->route('login');
 })->name('pwa.start');
 
-Route::middleware(['auth', 'verified', 'role:user'])->group(function () {
-    Route::get('/dashboard', fn () => Inertia::render('User/Home'))->name('dashboard');
-    Route::prefix('user')->name('user.')->group(function () {
-        Route::get('layanan', fn () => Inertia::render('User/Layanan'))->name('layanan');
-        Route::get('booking', fn (Request $request) => Inertia::render('User/Booking', [
-            'treatmentId' => $request->query('treatment'),
-        ]))->name('booking');
-        Route::post('booking', [UserBookingController::class, 'store'])->name('booking.store');
-        Route::get('riwayat', [UserBookingController::class, 'history'])->name('riwayat');
-        Route::get('profile', [UserProfileController::class, 'edit'])->name('profile');
-        Route::post('profile', [UserProfileController::class, 'update'])->name('profile.update');
-    });
+Route::middleware(['auth', 'verified', 'role:user'])->prefix('user')->name('user.')->group(function () {
+    Route::get('home', fn () => Inertia::render('User/Home'))->name('home');
+    Route::get('layanan', fn () => Inertia::render('User/Layanan'))->name('layanan');
+    Route::get('booking', fn (Request $request) => Inertia::render('User/Booking', [
+        'treatmentId' => $request->query('treatment'),
+    ]))->name('booking');
+    Route::post('booking', [UserBookingController::class, 'store'])->name('booking.store');
+    Route::get('riwayat', [UserBookingController::class, 'history'])->name('riwayat');
+    Route::get('profile', [UserProfileController::class, 'edit'])->name('profile');
+    Route::post('profile', [UserProfileController::class, 'update'])->name('profile.update');
 });
 
 Route::middleware(['auth', 'verified', 'role:superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
@@ -40,7 +38,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
 });
 
 Route::middleware(['auth', 'verified', 'role:karyawan'])->prefix('karyawan')->name('karyawan.')->group(function () {
-    Route::get('dashboard', fn () => Inertia::render('Admin/Dashboard'))->name('dashboard');
+    Route::get('home', fn () => Inertia::render('Admin/Dashboard'))->name('home');
 });
 
 require __DIR__.'/auth.php';

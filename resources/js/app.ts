@@ -25,8 +25,14 @@ const Toast = Swal.mixin({
     timer: 3000,
     timerProgressBar: true,
     background: '#ffffff',
-    color: '#1e293b',
+    color: '#0f2342',
     iconColor: '#0284c7',
+    customClass: {
+        popup: 'aurora-swal-toast',
+        icon: 'aurora-swal-toast-icon',
+        title: 'aurora-swal-toast-title',
+        timerProgressBar: 'aurora-swal-toast-progress',
+    },
     didOpen: (toast) => {
         toast.onmouseenter = Swal.stopTimer;
         toast.onmouseleave = Swal.resumeTimer;

@@ -9,8 +9,8 @@ import AppLogo from './AppLogo.vue';
 
 const mainNavItems: NavItem[] = [
     {
-        title: 'Dashboard',
-        url: '/dashboard',
+        title: 'Home',
+        url: '/user/home',
         icon: LayoutGrid,
     },
 ];
@@ -35,7 +35,7 @@ const footerNavItems: NavItem[] = [
             <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton size="lg" as-child>
-                        <a :href="route('dashboard')">
+                        <a :href="route('user.home')">
                             <AppLogo />
                         </a>
                     </SidebarMenuButton>

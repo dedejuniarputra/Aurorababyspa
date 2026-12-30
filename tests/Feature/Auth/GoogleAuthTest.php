@@ -33,7 +33,7 @@ class GoogleAuthTest extends TestCase
             'avatar' => 'https://lh3.googleusercontent.com/a/baru-avatar',
             'role' => User::ROLE_USER,
         ]);
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('user.home', absolute: false));
     }
 
     public function test_google_callback_links_existing_admin_without_changing_role(): void

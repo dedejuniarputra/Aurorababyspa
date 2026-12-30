@@ -1,5 +1,4 @@
-<script setup>
-import GoogleAuthButton from '@/components/GoogleAuthButton.vue';
+<script setup lang="ts">
 import GuestLayout from '@/layouts/GuestLayout.vue';
 import InputError from '@/components/InputError.vue';
 import InputLabel from '@/components/InputLabel.vue';
@@ -55,11 +54,11 @@ const submit = () => {
     <GuestLayout>
         <Head title="Daftar" />
 
-        <GoogleAuthButton label="Daftar dengan Google" />
-
         <form @submit.prevent="submit" novalidate>
             <div>
-                <InputLabel for="name" value="Nama Lengkap" />
+                <InputLabel for="name">
+                    Nama Lengkap <span class="text-rose-500" aria-hidden="true">*</span>
+                </InputLabel>
 
                 <div class="relative mt-1">
                     <User
@@ -84,7 +83,9 @@ const submit = () => {
             </div>
 
             <div class="mt-4">
-                <InputLabel for="email" value="Email" />
+                <InputLabel for="email">
+                    Email <span class="text-rose-500" aria-hidden="true">*</span>
+                </InputLabel>
 
                 <div class="relative mt-1">
                     <Mail
@@ -108,7 +109,9 @@ const submit = () => {
             </div>
 
             <div class="mt-4">
-                <InputLabel for="password" value="Kata Sandi" />
+                <InputLabel for="password">
+                    Kata Sandi <span class="text-rose-500" aria-hidden="true">*</span>
+                </InputLabel>
 
                 <PasswordInput
                     id="password"

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import GuestLayout from '@/layouts/GuestLayout.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { confirmAndLogout } from '@/lib/authPrompt';
+import { Head, useForm } from '@inertiajs/vue3';
 import { CheckCircle2, LogOut, Mail, Send } from 'lucide-vue-next';
 import { computed } from 'vue';
 
@@ -65,15 +66,14 @@ const verificationLinkSent = computed(
             </PrimaryButton>
 
             <div class="mt-4 flex justify-center">
-                <Link
-                    :href="route('logout')"
-                    method="post"
-                    as="button"
-                    class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-slate-500 transition hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-300"
+                <button
+                    type="button"
+                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-slate-500 transition hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-300"
+                    @click="confirmAndLogout"
                 >
                     <LogOut class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Keluar</span>
-                </Link>
+                </button>
             </div>
         </form>
     </GuestLayout>

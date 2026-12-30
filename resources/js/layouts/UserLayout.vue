@@ -35,7 +35,7 @@ const handleOnBack = (): void => {
 };
 
 const menuItems = [
-    { label: 'Home', route: 'dashboard', path: '/dashboard', icon: Home },
+    { label: 'Home', route: 'user.home', path: '/user/home', icon: Home },
     { label: 'Layanan', route: 'user.layanan', path: '/user/layanan', icon: LayananIcon },
     { label: 'Riwayat', route: 'user.riwayat', path: '/user/riwayat', icon: ScrollText },
     { label: 'Profile', route: 'user.profile', path: '/user/profile', icon: User },
@@ -78,7 +78,7 @@ const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
             </div>
 
             <div v-else class="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
-                <Link :href="route('dashboard')" class="flex items-center gap-1.5 focus:outline-none">
+                <Link :href="route('user.home')" class="flex items-center gap-1.5 focus:outline-none">
                     <img
                         src="/images/aurora-icon.png"
                         alt="Aurora Mom, Kids & Baby Spa Lampung"

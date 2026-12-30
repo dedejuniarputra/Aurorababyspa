@@ -10,18 +10,21 @@ const user = computed(() => page.props.auth.user);
 const ROLE_DASHBOARDS = {
     superadmin: {
         headTitle: 'Dashboard Super Admin',
+        pageTitle: 'Dashboard',
         badge: 'Super Admin',
         greetingTitle: 'Super Admin',
         description: 'Kelola seluruh sistem, admin, dan pengguna Aurora Baby Spa dari satu tempat.',
     },
     admin: {
         headTitle: 'Dashboard Admin',
+        pageTitle: 'Dashboard',
         badge: 'Admin',
         greetingTitle: 'Admin',
         description: 'Kelola layanan dan pengguna Aurora Baby Spa dari satu tempat.',
     },
     karyawan: {
-        headTitle: 'Dashboard Karyawan',
+        headTitle: 'Home Karyawan',
+        pageTitle: 'Home',
         badge: 'Karyawan',
         greetingTitle: 'Karyawan',
         description: 'Pantau jadwal dan aktivitas layanan Aurora Baby Spa dari satu tempat.',
@@ -39,7 +42,7 @@ const meta = computed(() => {
 <template>
     <Head :title="meta.headTitle" />
 
-    <AdminLayout title="Dashboard">
+    <AdminLayout :title="meta.pageTitle">
         <section
             class="flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-sky-200/90 bg-gradient-to-r from-[#b8e2fc] via-[#d5eefc] to-[#eaf6fe] p-5 shadow-[0_8px_22px_-8px_rgba(27,117,188,0.18)] sm:p-7"
         >

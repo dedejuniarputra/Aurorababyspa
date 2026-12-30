@@ -3,7 +3,7 @@ import gsap from 'gsap';
 export type SlideDirection = 'forward' | 'back' | 'fade';
 
 const MENU_TAB_ORDER: Record<string, number> = {
-    '/dashboard': 0,
+    '/user/home': 0,
     '/user/layanan': 1,
     '/user/riwayat': 2,
     '/user/profile': 3,

@@ -28,7 +28,23 @@ class AuthenticationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertSessionHas('success', 'Login berhasil. Selamat datang!');
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('user.home', absolute: false));
+    }
+
+    public function test_users_can_authenticate_via_json_for_sweetalert_flow(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->postJson('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertSessionHas('success', 'Login berhasil. Selamat datang!');
+        $response->assertOk()->assertJson([
+            'redirect' => route('user.home'),
+        ]);
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void

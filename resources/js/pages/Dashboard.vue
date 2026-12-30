@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { confirmAndLogout } from '@/lib/authPrompt';
 import { type SharedData, type UserRole } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
 import { LogOut, ShieldCheck, User as UserIcon } from 'lucide-vue-next';
 import { computed } from 'vue';
 
@@ -60,15 +61,14 @@ const roleLabel = computed(() => (user.value?.role ? ROLE_LABELS[user.value.role
                 </p>
 
                 <div class="mt-6 border-t border-sky-100 pt-5">
-                    <Link
-                        :href="route('logout')"
-                        method="post"
-                        as="button"
-                        class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2"
+                    <button
+                        type="button"
+                        class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2"
+                        @click="confirmAndLogout"
                     >
                         <LogOut class="h-4 w-4" aria-hidden="true" />
                         Keluar
-                    </Link>
+                    </button>
                 </div>
             </div>
         </div>
