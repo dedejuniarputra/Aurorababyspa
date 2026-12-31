@@ -14,7 +14,7 @@ import {
 } from '@/lib/dateFormat';
 import {
     TREATMENTS,
-    TREATMENT_CATEGORY_OPTIONS,
+    getTreatmentCategoryOptions,
     type TreatmentCategory,
     type TreatmentItem,
 } from '@/lib/treatmentFilter';
@@ -45,9 +45,49 @@ import {
 } from 'lucide-vue-next';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 
-const props = defineProps<{
-    treatmentId?: string | null;
-}>();
+interface DateOverrideRule {
+    closed: boolean;
+    disabled_hours: number[];
+}
+
+interface BookingSchedulePayload {
+    start_hour: number;
+    end_hour: number;
+    disabled_hours: number[];
+    date_overrides?: Record<string, DateOverrideRule>;
+    max_slots_per_time: number;
+    time_slots: string[];
+    range_label: string;
+}
+
+const DEFAULT_TIME_SLOTS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'];
+
+const props = withDefaults(
+    defineProps<{
+        treatmentId?: string | null;
+        treatments?: TreatmentItem[];
+        bookedSlots?: Record<string, number>;
+        maxSlotsPerTime?: number;
+        bookingSchedule?: BookingSchedulePayload;
+    }>(),
+    {
+        treatmentId: null,
+        treatments: undefined,
+        bookedSlots: () => ({}),
+        maxSlotsPerTime: 2,
+        bookingSchedule: () => ({
+            start_hour: 9,
+            end_hour: 20,
+            disabled_hours: [],
+            date_overrides: {},
+            max_slots_per_time: 2,
+            time_slots: ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'],
+            range_label: '09:00 - 20:00',
+        }),
+    },
+);
+
+const catalog = computed<TreatmentItem[]>(() => (props.treatments?.length ? props.treatments : TREATMENTS));
 
 const page = usePage<{ auth: SharedData['auth'] }>();
 const user = computed(() => page.props.auth.user);
@@ -70,7 +110,6 @@ const BRI_BANK = {
     accountHolder: 'Fenta Nida Romadhon',
 } as const;
 
-const TIME_SLOTS = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'] as const;
 const WEEKDAYS_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as const;
 const SLOT_LEGEND = [
     { label: 'Dipilih', swatch: 'border-[#1b75bc] bg-[#1b75bc]' },
@@ -109,19 +148,19 @@ const confirmOutletPolicy = () => {
     policyError.value = '';
     showPolicyModal.value = false;
 };
-const initialTreatmentId = TREATMENTS.find((item) => item.id === props.treatmentId)?.id ?? TREATMENTS[0].id;
-const selectedTreatmentIds = ref<string[]>([initialTreatmentId]);
+const initialTreatmentId = catalog.value.find((item) => item.id === props.treatmentId)?.id ?? catalog.value[0]?.id ?? '';
+const selectedTreatmentIds = ref<string[]>(initialTreatmentId ? [initialTreatmentId] : []);
 const activeCategory = ref<TreatmentCategory>('all');
 const showAllTreatments = ref(false);
 
 const selectedTreatments = computed<TreatmentItem[]>(() =>
-    TREATMENTS.filter((item) => selectedTreatmentIds.value.includes(item.id)),
+    catalog.value.filter((item) => selectedTreatmentIds.value.includes(item.id)),
 );
 
 const filteredTreatments = computed<TreatmentItem[]>(() =>
     activeCategory.value === 'all'
-        ? TREATMENTS
-        : TREATMENTS.filter((item) => item.category === activeCategory.value),
+        ? catalog.value
+        : catalog.value.filter((item) => item.category === activeCategory.value),
 );
 
 const visibleTreatments = computed<TreatmentItem[]>(() =>
@@ -290,69 +329,164 @@ const shiftCalendarMonth = (delta: number) => {
     calendarCursor.month = target.getMonth();
 };
 
+const liveDateOverrides = ref<Record<string, DateOverrideRule>>({
+    ...(props.bookingSchedule?.date_overrides ?? {}),
+});
+
+const isDateClosedOverride = (iso: string): boolean => Boolean(liveDateOverrides.value[iso]?.closed);
+
 const calendarDays = computed(() => {
     const { year, month } = calendarCursor;
     const firstWeekday = new Date(year, month, 1).getDay();
     const totalDays = new Date(year, month + 1, 0).getDate();
-    const cells: ({ day: number; iso: string; disabled: boolean } | null)[] = Array.from(
+    const cells: ({ day: number; iso: string; closed: boolean; disabled: boolean } | null)[] = Array.from(
         { length: firstWeekday },
         () => null,
     );
 
     for (let day = 1; day <= totalDays; day += 1) {
         const iso = toLocalIsoDate(new Date(year, month, day));
-        cells.push({ day, iso, disabled: iso < todayIso });
+        const closed = isDateClosedOverride(iso);
+        cells.push({ day, iso, closed, disabled: iso < todayIso || closed });
     }
     return cells;
 });
 
 type SlotStatus = 'available' | 'full' | 'closed';
 
-const SLOT_STATUS_META: Record<SlotStatus, { label: string; classes: string }> = {
-    available: {
-        label: '2 Slot',
-        classes: 'cursor-pointer border-emerald-200/90 bg-emerald-50/70 text-emerald-700 hover:border-emerald-300',
-    },
-    full: {
-        label: 'Penuh',
-        classes: 'cursor-not-allowed border-amber-200/90 bg-amber-50/80 text-amber-700 opacity-85',
-    },
-    closed: {
-        label: 'Tutup',
-        classes: 'cursor-not-allowed border-rose-200/90 bg-rose-50/80 text-rose-500 opacity-85',
-    },
-};
+const liveBookedSlots = ref<Record<string, number>>({ ...props.bookedSlots });
+const liveMaxSlots = ref<number>(Math.max(1, props.maxSlotsPerTime));
+const liveTimeSlots = ref<string[]>(
+    props.bookingSchedule?.time_slots?.length ? [...props.bookingSchedule.time_slots] : [...DEFAULT_TIME_SLOTS],
+);
+const liveRangeLabel = ref<string>(props.bookingSchedule?.range_label || '09:00 - 20:00');
 
-const getSlotStatus = (slotHour: number, isToday: boolean, currentHour: number): SlotStatus =>
-    isToday && slotHour <= currentHour ? 'closed' : 'available';
+watch(
+    () => props.bookedSlots,
+    (next) => {
+        liveBookedSlots.value = { ...(next ?? {}) };
+    },
+    { deep: true },
+);
 
-// shortcut: client-side 2-slot default with today's past-hour cutoff until backend slot API ships
+watch(
+    () => props.maxSlotsPerTime,
+    (next) => {
+        liveMaxSlots.value = Math.max(1, next ?? 2);
+    },
+);
+
+watch(
+    () => props.bookingSchedule,
+    (next) => {
+        if (next?.time_slots?.length) {
+            liveTimeSlots.value = [...next.time_slots];
+        }
+        if (next?.range_label) {
+            liveRangeLabel.value = next.range_label;
+        }
+        liveDateOverrides.value = { ...(next?.date_overrides ?? {}) };
+    },
+    { deep: true },
+);
+
+const isSelectedDateClosed = computed(() => isDateClosedOverride(form.visitDate));
+
 const slotOptions = computed(() => {
-    const currentNow = new Date();
+    const currentNow = new Date(nowMs.value);
     const isToday = form.visitDate === toLocalIsoDate(currentNow);
     const currentHour = currentNow.getHours();
+    const maxSlots = liveMaxSlots.value;
+    const dateOverride = liveDateOverrides.value[form.visitDate];
 
-    return TIME_SLOTS.map((time) => {
-        const status = getSlotStatus(Number(time.slice(0, 2)), isToday, currentHour);
-        const meta = SLOT_STATUS_META[status];
+    return liveTimeSlots.value.map((time) => {
+        const slotHour = Number(time.slice(0, 2));
+        const booked = liveBookedSlots.value[`${form.visitDate}|${time}`] ?? 0;
+        const remaining = Math.max(0, maxSlots - booked);
+
+        if (dateOverride?.closed) {
+            return {
+                time,
+                status: 'closed' as SlotStatus,
+                sublabel: 'Libur',
+                classes: 'cursor-not-allowed border-rose-200/90 bg-rose-50/80 text-rose-500 opacity-85',
+            };
+        }
+
+        if (dateOverride?.disabled_hours?.includes(slotHour) || (isToday && slotHour <= currentHour)) {
+            return {
+                time,
+                status: 'closed' as SlotStatus,
+                sublabel: 'Tutup',
+                classes: 'cursor-not-allowed border-rose-200/90 bg-rose-50/80 text-rose-500 opacity-85',
+            };
+        }
+
+        if (remaining <= 0) {
+            return {
+                time,
+                status: 'full' as SlotStatus,
+                sublabel: 'Penuh',
+                classes: 'cursor-not-allowed border-amber-200/90 bg-amber-50/80 text-amber-700 opacity-85',
+            };
+        }
+
         return {
             time,
-            status,
-            sublabel: meta.label,
-            classes: meta.classes,
+            status: 'available' as SlotStatus,
+            sublabel: `${remaining} Slot`,
+            classes: 'cursor-pointer border-emerald-200/90 bg-emerald-50/70 text-emerald-700 hover:border-emerald-300',
         };
     });
 });
 
 const errors = reactive<Record<string, string>>({});
 
-const selectVisitDate = (iso: string) => {
-    delete errors.visitDate;
-    form.visitDate = iso;
+const pruneUnavailableSelectedTime = (): void => {
+    if (!form.visitTime) return;
     const currentSlot = slotOptions.value.find((slot) => slot.time === form.visitTime);
     if (currentSlot && currentSlot.status !== 'available') {
         form.visitTime = '';
+        errors.visitTime = 'Slot jam yang Anda pilih sudah penuh/tutup. Silakan pilih jam lain.';
     }
+};
+
+const refreshSlotAvailability = async (): Promise<void> => {
+    try {
+        const response = await fetch(route('user.booking.slots'), {
+            headers: { Accept: 'application/json' },
+            cache: 'no-store',
+        });
+        if (!response.ok) return;
+        const data = (await response.json()) as {
+            bookedSlots?: Record<string, number>;
+            maxSlotsPerTime?: number;
+            bookingSchedule?: BookingSchedulePayload;
+        };
+        if (data.bookedSlots) {
+            liveBookedSlots.value = data.bookedSlots;
+        }
+        if (typeof data.maxSlotsPerTime === 'number' && data.maxSlotsPerTime > 0) {
+            liveMaxSlots.value = data.maxSlotsPerTime;
+        }
+        if (data.bookingSchedule?.time_slots?.length) {
+            liveTimeSlots.value = [...data.bookingSchedule.time_slots];
+        }
+        if (data.bookingSchedule?.range_label) {
+            liveRangeLabel.value = data.bookingSchedule.range_label;
+        }
+        liveDateOverrides.value = { ...(data.bookingSchedule?.date_overrides ?? {}) };
+        pruneUnavailableSelectedTime();
+    } catch {
+        // Keep last known slot state if offline/transient error
+    }
+};
+
+const selectVisitDate = (iso: string) => {
+    delete errors.visitDate;
+    form.visitDate = iso;
+    pruneUnavailableSelectedTime();
+    void refreshSlotAvailability();
 };
 
 const selectVisitTime = (time: string) => {
@@ -367,8 +501,9 @@ const submitError = ref('');
 const formattedVisitDate = computed(() => formatIndonesianDate(form.visitDate, '-'));
 const formattedVisitWeekday = computed(() => formatIndonesianWeekday(form.visitDate));
 
-const validTreatmentIds = new Set(TREATMENTS.map((item) => item.id));
-const validCategories = new Set<TreatmentCategory>(TREATMENT_CATEGORY_OPTIONS.map((item) => item.value));
+const validTreatmentIds = computed(() => new Set(catalog.value.map((item) => item.id)));
+const categoryFilterOptions = computed(() => getTreatmentCategoryOptions(catalog.value));
+const validCategories = computed(() => new Set<string>(categoryFilterOptions.value.map((item) => item.value)));
 
 interface BookingDraft {
     entryTreatmentId: string | null;
@@ -420,11 +555,28 @@ const saveBookingDraft = () => {
 };
 
 let countdownTimer: ReturnType<typeof setInterval> | null = null;
+let slotPollTimer: ReturnType<typeof setInterval> | null = null;
+
+const handleVisibilityOrFocus = (): void => {
+    if (document.visibilityState === 'visible' && (currentStep.value === 3 || currentStep.value === 4)) {
+        void refreshSlotAvailability();
+    }
+};
 
 onMounted(() => {
     countdownTimer = setInterval(() => {
         nowMs.value = Date.now();
     }, 1000);
+
+    slotPollTimer = setInterval(() => {
+        if (currentStep.value === 3 || currentStep.value === 4) {
+            void refreshSlotAvailability();
+        }
+    }, 5000);
+
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    void refreshSlotAvailability();
 
     try {
         const raw = sessionStorage.getItem(draftKey.value);
@@ -435,16 +587,19 @@ onMounted(() => {
             if (sameEntry) {
                 policyAccepted.value = Boolean(draft.policyAccepted);
                 if (Array.isArray(draft.selectedTreatmentIds)) {
-                    selectedTreatmentIds.value = draft.selectedTreatmentIds.filter((id) => validTreatmentIds.has(id));
+                    const matchedIds = draft.selectedTreatmentIds.filter((id) => validTreatmentIds.value.has(id));
+                    if (matchedIds.length > 0) {
+                        selectedTreatmentIds.value = matchedIds;
+                    }
                 }
-                if (draft.activeCategory && validCategories.has(draft.activeCategory)) {
+                if (draft.activeCategory && validCategories.value.has(draft.activeCategory)) {
                     activeCategory.value = draft.activeCategory;
                 }
                 if (typeof draft.visitDate === 'string' && draft.visitDate >= todayIso) {
                     form.visitDate = draft.visitDate;
                     syncCalendarToDate(draft.visitDate);
                 }
-                if (typeof draft.visitTime === 'string' && TIME_SLOTS.includes(draft.visitTime as (typeof TIME_SLOTS)[number])) {
+                if (typeof draft.visitTime === 'string' && liveTimeSlots.value.includes(draft.visitTime)) {
                     form.visitTime = draft.visitTime;
                 }
                 if (typeof draft.notes === 'string') {
@@ -508,8 +663,17 @@ watch(
     { deep: true },
 );
 
+watch(currentStep, (step) => {
+    if (step === 3 || step === 4) {
+        void refreshSlotAvailability();
+    }
+});
+
 onUnmounted(() => {
     if (countdownTimer) clearInterval(countdownTimer);
+    if (slotPollTimer) clearInterval(slotPollTimer);
+    window.removeEventListener('focus', handleVisibilityOrFocus);
+    document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
     if (currentStep.value === 5 && paymentSubmitted.value) clearBookingDraft();
 });
 
@@ -538,6 +702,7 @@ const validateCurrentStep = () => {
     if (currentStep.value === 3) {
         if (!form.visitDate) errors.visitDate = 'Tanggal kunjungan wajib dipilih.';
         else if (form.visitDate < todayIso) errors.visitDate = 'Tanggal kunjungan minimal hari ini.';
+        else if (isSelectedDateClosed.value) errors.visitDate = 'Tanggal kunjungan yang dipilih sedang libur / tutup.';
         const selectedSlot = slotOptions.value.find((slot) => slot.time === form.visitTime);
         if (!form.visitTime || !selectedSlot || selectedSlot.status !== 'available') {
             errors.visitTime = 'Jam kunjungan wajib dipilih dari slot yang tersedia.';
@@ -869,7 +1034,7 @@ watch(currentStep, (next, prev) => {
 
                     <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
                         <button
-                            v-for="option in TREATMENT_CATEGORY_OPTIONS"
+                            v-for="option in categoryFilterOptions"
                             :key="option.value"
                             type="button"
                             class="inline-flex min-w-0 cursor-pointer items-center justify-center rounded-full border px-1.5 py-1.5 text-center text-[11px] font-bold whitespace-nowrap transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-200 sm:px-3 sm:text-xs"
@@ -1015,13 +1180,15 @@ watch(currentStep, (next, prev) => {
                                     :disabled="cell.disabled"
                                     class="flex min-h-[38px] items-center justify-center rounded-xl border text-xs font-bold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-200 sm:min-h-[42px] sm:text-sm"
                                     :class="
-                                        cell.disabled
-                                            ? 'cursor-not-allowed border-transparent bg-slate-50/70 text-slate-300'
-                                            : form.visitDate === cell.iso
-                                              ? 'cursor-pointer border-[#1b75bc] bg-gradient-to-b from-[#2a89d4] to-[#1b75bc] text-white shadow-[0_6px_14px_-4px_rgba(27,117,188,0.45)] ring-2 ring-sky-200/80'
-                                              : cell.iso === todayIso
-                                                ? 'cursor-pointer border-sky-200 bg-sky-50/80 text-[#155f99] shadow-xs hover:-translate-y-0.5 hover:bg-sky-100/70 hover:shadow-sm'
-                                                : 'cursor-pointer border-sky-100/80 bg-white text-[#0f2342] shadow-[0_1px_3px_rgba(15,35,66,0.04)] hover:-translate-y-0.5 hover:border-sky-200 hover:bg-sky-50/60 hover:shadow-sm'
+                                        cell.closed
+                                            ? 'cursor-not-allowed border-rose-200/80 bg-rose-50/70 text-rose-400 line-through'
+                                            : cell.disabled
+                                              ? 'cursor-not-allowed border-transparent bg-slate-50/70 text-slate-300'
+                                              : form.visitDate === cell.iso
+                                                ? 'cursor-pointer border-[#1b75bc] bg-gradient-to-b from-[#2a89d4] to-[#1b75bc] text-white shadow-[0_6px_14px_-4px_rgba(27,117,188,0.45)] ring-2 ring-sky-200/80'
+                                                : cell.iso === todayIso
+                                                  ? 'cursor-pointer border-sky-200 bg-sky-50/80 text-[#155f99] shadow-xs hover:-translate-y-0.5 hover:bg-sky-100/70 hover:shadow-sm'
+                                                  : 'cursor-pointer border-sky-100/80 bg-white text-[#0f2342] shadow-[0_1px_3px_rgba(15,35,66,0.04)] hover:-translate-y-0.5 hover:border-sky-200 hover:bg-sky-50/60 hover:shadow-sm'
                                     "
                                     @click="selectVisitDate(cell.iso)"
                                 >
@@ -1040,11 +1207,18 @@ watch(currentStep, (next, prev) => {
                             Pilih Jam <span class="text-rose-500" aria-hidden="true">*</span>
                         </span>
                         <span class="text-xs font-semibold text-slate-400">
-                            08:00 - 17:00
+                            {{ liveRangeLabel }}
                         </span>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+                    <div
+                        v-if="isSelectedDateClosed"
+                        class="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700"
+                    >
+                        Tanggal ini sedang libur / tutup seharian. Silakan pilih tanggal kunjungan lain.
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
                         <button
                             v-for="slot in slotOptions"
                             :key="slot.time"
@@ -1526,7 +1700,7 @@ watch(currentStep, (next, prev) => {
                     </div>
 
                     <p class="mx-auto mt-3 max-w-md text-xs font-medium text-slate-600">
-                        Mohon menunggu konfirmasi admin pada jam kerja (08:00 - 17:00 WIB).
+                        Mohon menunggu konfirmasi admin pada jam kerja ({{ liveRangeLabel }} WIB).
                     </p>
 
                     <div class="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
@@ -1655,7 +1829,7 @@ watch(currentStep, (next, prev) => {
 
                 <div class="mt-3 flex items-start gap-2.5 rounded-xl border border-amber-200/90 bg-amber-50/80 px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-[#0f2342]">
                     <Clock class="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
-                    <span>Mohon menunggu konfirmasi admin pada jam kerja (08:00 - 17:00 WIB).</span>
+                    <span>Mohon menunggu konfirmasi admin pada jam kerja ({{ liveRangeLabel }} WIB).</span>
                 </div>
 
                 <div class="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-sky-200/80 bg-[#f8fbff] px-3.5 py-2.5 text-[13px] sm:text-sm">

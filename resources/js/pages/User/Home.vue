@@ -19,7 +19,6 @@ interface ArticleItem {
     summary: string;
 }
 
-// shortcut: default momStamps & babyStamps to 1 as sample preview until backend loyalty stamps ship
 const props = withDefaults(
     defineProps<{
         title?: string;
@@ -30,8 +29,8 @@ const props = withDefaults(
     }>(),
     {
         title: 'Home',
-        momStamps: 1,
-        babyStamps: 1,
+        momStamps: 0,
+        babyStamps: 0,
         babyBirthDate: null,
         babyGender: 'Laki',
     },

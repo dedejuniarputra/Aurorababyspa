@@ -1,11 +1,41 @@
 <script setup lang="ts">
 import Dropdown from '@/components/Dropdown.vue';
-import LayananIcon from '@/components/LayananIcon.vue';
 import { confirmAndLogout } from '@/lib/authPrompt';
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { ChevronDown, Home, LayoutDashboard, LogOut, Menu, Users, X } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import {
+    Banknote,
+    Briefcase,
+    CalendarClock,
+    ChevronDown,
+    ClipboardCheck,
+    ClipboardList,
+    HeartPulse,
+    Home,
+    LayoutDashboard,
+    LogOut,
+    Menu,
+    Sparkles,
+    Users,
+    X,
+} from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
+
+interface MenuChildItem {
+    label: string;
+    route: string;
+    path: string;
+    icon: typeof Home;
+}
+
+interface MenuItem {
+    key?: string;
+    label: string;
+    route?: string;
+    path: string;
+    icon: typeof Home;
+    children?: readonly MenuChildItem[];
+}
 
 const props = defineProps<{
     title: string;
@@ -17,12 +47,31 @@ const user = computed(() => page.props.auth.user);
 const initial = computed(() => user.value?.name?.charAt(0).toUpperCase() ?? 'A');
 const sidebarOpen = ref(false);
 
-const ROLE_PANELS = {
+const ROLE_PANELS: Record<'superadmin' | 'admin' | 'karyawan', {
+    panelLabel: string;
+    homeRoute: string;
+    menuItems: readonly MenuItem[];
+}> = {
     superadmin: {
         panelLabel: 'Super Admin Panel',
         homeRoute: 'superadmin.dashboard',
         menuItems: [
             { label: 'Dashboard', route: 'superadmin.dashboard', path: '/superadmin/dashboard', icon: LayoutDashboard },
+            { label: 'Data Pesanan', route: 'superadmin.pesanan', path: '/superadmin/pesanan', icon: ClipboardList },
+            { label: 'Kelola Jadwal', route: 'superadmin.jadwal', path: '/superadmin/jadwal', icon: CalendarClock },
+            { label: 'Rekam Medis', route: 'superadmin.rekam-medis', path: '/superadmin/rekam-medis', icon: HeartPulse },
+            { label: 'Kelola Layanan', route: 'superadmin.layanan', path: '/superadmin/layanan', icon: Sparkles },
+            {
+                key: 'kelola-karyawan',
+                label: 'Kelola Karyawan',
+                path: '/superadmin/karyawan',
+                icon: Briefcase,
+                children: [
+                    { label: 'Absensi Karyawan', route: 'superadmin.karyawan.absensi', path: '/superadmin/karyawan/absensi', icon: ClipboardCheck },
+                    { label: 'Komisi Karyawan', route: 'superadmin.karyawan.komisi', path: '/superadmin/karyawan/komisi', icon: Banknote },
+                ],
+            },
+            { label: 'Kelola Akun', route: 'superadmin.akun', path: '/superadmin/akun', icon: Users },
         ],
     },
     admin: {
@@ -30,8 +79,9 @@ const ROLE_PANELS = {
         homeRoute: 'admin.dashboard',
         menuItems: [
             { label: 'Dashboard', route: 'admin.dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
-            { label: 'Manajemen Layanan', route: 'admin.layanan', path: '/admin/layanan', icon: LayananIcon },
-            { label: 'Manajemen User', route: 'admin.users', path: '/admin/users', icon: Users },
+            { label: 'Data Pesanan', route: 'admin.pesanan', path: '/admin/pesanan', icon: ClipboardList },
+            { label: 'Rekam Medis', route: 'admin.rekam-medis', path: '/admin/rekam-medis', icon: HeartPulse },
+            { label: 'Kelola Layanan', route: 'admin.layanan', path: '/admin/layanan', icon: Sparkles },
         ],
     },
     karyawan: {
@@ -39,9 +89,11 @@ const ROLE_PANELS = {
         homeRoute: 'karyawan.home',
         menuItems: [
             { label: 'Home', route: 'karyawan.home', path: '/karyawan/home', icon: Home },
+            { label: 'Data Pesanan', route: 'karyawan.pesanan', path: '/karyawan/pesanan', icon: ClipboardList },
+            { label: 'Rekam Medis', route: 'karyawan.rekam-medis', path: '/karyawan/rekam-medis', icon: HeartPulse },
         ],
     },
-} as const;
+};
 
 const panel = computed(() => {
     const role = user.value?.role;
@@ -53,10 +105,27 @@ const trail = computed(
 );
 
 const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
+
+const openGroups = ref<Record<string, boolean>>({
+    'kelola-karyawan': isActive('/superadmin/karyawan'),
+});
+
+watch(
+    () => page.url,
+    () => {
+        if (isActive('/superadmin/karyawan')) {
+            openGroups.value['kelola-karyawan'] = true;
+        }
+    },
+);
+
+const toggleGroup = (key: string): void => {
+    openGroups.value[key] = !openGroups.value[key];
+};
 </script>
 
 <template>
-    <div class="min-h-dvh bg-[#f3f8fe] font-nunito text-slate-800">
+    <div class="admin-grid-backdrop min-h-dvh font-nunito text-slate-800">
         <div
             v-if="sidebarOpen"
             class="fixed inset-0 z-30 bg-slate-900/30 lg:hidden"
@@ -92,37 +161,73 @@ const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
             </div>
 
             <nav aria-label="Menu admin" class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-                <Link
-                    v-for="item in panel.menuItems"
-                    :key="item.route"
-                    :href="route(item.route)"
-                    class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-white/60"
-                    :class="
-                        isActive(item.path)
-                            ? 'bg-white/15 text-white'
-                            : 'text-sky-100 hover:bg-white/10 hover:text-white'
-                    "
-                    :aria-current="isActive(item.path) ? 'page' : undefined"
-                    @click="sidebarOpen = false"
-                >
-                    <component :is="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{{ item.label }}</span>
-                </Link>
-            </nav>
+                <template v-for="item in panel.menuItems" :key="item.key || item.route || item.path">
+                    <div v-if="item.children?.length" class="space-y-1">
+                        <button
+                            type="button"
+                            :aria-expanded="Boolean(openGroups[item.key ?? item.path])"
+                            class="flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-white/60"
+                            :class="
+                                isActive(item.path)
+                                    ? 'bg-white/15 text-white'
+                                    : 'text-sky-100 hover:bg-white/10 hover:text-white'
+                            "
+                            @click="toggleGroup(item.key ?? item.path)"
+                        >
+                            <span class="flex items-center gap-2.5">
+                                <component :is="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span>{{ item.label }}</span>
+                            </span>
+                            <ChevronDown
+                                class="h-4 w-4 shrink-0 transition-transform duration-150"
+                                :class="{ 'rotate-180': openGroups[item.key ?? item.path] }"
+                                aria-hidden="true"
+                            />
+                        </button>
 
-            <div class="shrink-0 border-t border-white/15 p-3">
-                <button
-                    type="button"
-                    class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-bold text-rose-300 transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/60"
-                    @click="confirmAndLogout"
-                >
-                    <LogOut class="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Keluar</span>
-                </button>
-            </div>
+                        <div
+                            v-show="openGroups[item.key ?? item.path]"
+                            class="ml-3 space-y-1 border-l border-white/15 pl-3"
+                        >
+                            <Link
+                                v-for="child in item.children"
+                                :key="child.route"
+                                :href="route(child.route)"
+                                class="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-white/60"
+                                :class="
+                                    isActive(child.path)
+                                        ? 'bg-white/15 text-white'
+                                        : 'text-sky-100/85 hover:bg-white/10 hover:text-white'
+                                "
+                                :aria-current="isActive(child.path) ? 'page' : undefined"
+                                @click="sidebarOpen = false"
+                            >
+                                <component :is="child.icon" class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                <span>{{ child.label }}</span>
+                            </Link>
+                        </div>
+                    </div>
+
+                    <Link
+                        v-else-if="item.route"
+                        :href="route(item.route)"
+                        class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-white/60"
+                        :class="
+                            isActive(item.path)
+                                ? 'bg-white/15 text-white'
+                                : 'text-sky-100 hover:bg-white/10 hover:text-white'
+                        "
+                        :aria-current="isActive(item.path) ? 'page' : undefined"
+                        @click="sidebarOpen = false"
+                    >
+                        <component :is="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{{ item.label }}</span>
+                    </Link>
+                </template>
+            </nav>
         </aside>
 
-        <div class="lg:pl-64">
+        <div class="min-w-0 overflow-x-hidden lg:pl-64">
             <header
                 class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-sky-100 bg-white/90 px-4 backdrop-blur sm:px-6"
             >
@@ -188,10 +293,20 @@ const isActive = (path: string) => page.url.split('?')[0].startsWith(path);
                 </Dropdown>
             </header>
 
-            <main class="p-4 sm:p-6">
+            <main class="min-w-0 p-4 sm:p-6">
                 <slot />
             </main>
         </div>
     </div>
 </template>
+
+<style scoped>
+.admin-grid-backdrop {
+    background-color: #f4f9ff;
+    background-image:
+        linear-gradient(to right, rgba(27, 117, 188, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(27, 117, 188, 0.07) 1px, transparent 1px);
+    background-size: 28px 28px;
+}
+</style>
 

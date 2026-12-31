@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import CuteStarIcon from '@/components/CuteStarIcon.vue';
 import LayananIcon from '@/components/LayananIcon.vue';
+import type { TreatmentItem } from '@/lib/treatmentFilter';
 import LayananPage from '@/pages/Layanan/layananpage.vue';
 import TestimoniPage from '@/pages/Testimoni/testimonipage.vue';
 import type { SharedData } from '@/types';
@@ -26,9 +27,18 @@ import {
 } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
-const props = defineProps<{
-    dashboardUrl?: string | null;
-}>();
+const props = withDefaults(
+    defineProps<{
+        dashboardUrl?: string | null;
+        treatments?: TreatmentItem[];
+        bookingRangeLabel?: string;
+    }>(),
+    {
+        dashboardUrl: null,
+        treatments: undefined,
+        bookingRangeLabel: '09:00 - 20:00',
+    },
+);
 
 const page = usePage<{ auth: SharedData['auth'] }>();
 const authActionLabel = computed(() => {
@@ -636,7 +646,7 @@ const scrollToTop = () => {
                 </svg>
             </section>
 
-            <LayananPage />
+            <LayananPage :treatments="props.treatments" />
 
             <TestimoniPage />
 
@@ -708,7 +718,7 @@ const scrollToTop = () => {
 
                                 <div class="mt-5 flex items-center justify-between text-sm sm:mt-6">
                                     <span class="font-medium text-slate-600">Senin - Minggu</span>
-                                    <span class="font-bold text-[#0277b6]">08:00 - 20:00</span>
+                                    <span class="font-bold text-[#0277b6]">{{ bookingRangeLabel }}</span>
                                 </div>
                             </div>
                         </div>

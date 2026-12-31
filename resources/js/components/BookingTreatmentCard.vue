@@ -26,9 +26,15 @@ defineEmits<{
         <div class="flex items-stretch">
             <div
                 aria-hidden="true"
-                class="flex w-20 shrink-0 items-center justify-center border-r border-slate-100 bg-slate-100/90 text-slate-400 sm:w-24"
+                class="flex w-20 shrink-0 items-center justify-center overflow-hidden border-r border-slate-100 bg-slate-100/90 text-slate-400 sm:w-24"
             >
-                <Sprout class="h-7 w-7" />
+                <img
+                    v-if="treatment.image_url"
+                    :src="treatment.image_url"
+                    :alt="treatment.title"
+                    class="h-full w-full object-cover"
+                />
+                <Sprout v-else class="h-7 w-7" />
             </div>
 
             <div class="min-w-0 flex-1 p-2.5 sm:p-3.5">

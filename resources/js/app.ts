@@ -24,15 +24,6 @@ const Toast = Swal.mixin({
     showConfirmButton: false,
     timer: 3000,
     timerProgressBar: true,
-    background: '#ffffff',
-    color: '#0f2342',
-    iconColor: '#0284c7',
-    customClass: {
-        popup: 'aurora-swal-toast',
-        icon: 'aurora-swal-toast-icon',
-        title: 'aurora-swal-toast-title',
-        timerProgressBar: 'aurora-swal-toast-progress',
-    },
     didOpen: (toast) => {
         toast.onmouseenter = Swal.stopTimer;
         toast.onmouseleave = Swal.resumeTimer;
@@ -48,7 +39,6 @@ function showFlashSuccess(flash?: SharedData['flash']) {
     } else if (flash?.error) {
         Toast.fire({
             icon: 'error',
-            iconColor: '#e11d48',
             title: flash.error,
         });
     }

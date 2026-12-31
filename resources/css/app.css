@@ -38,8 +38,8 @@
 }
 
 .swal2-container .aurora-swal-popup {
-    width: min(88vw, 340px);
-    padding: 1rem 1rem 1.25rem;
+    width: min(92vw, 400px);
+    padding: 1.25rem 1.25rem 1.35rem;
     border: 1px solid #e0f2fe;
     border-radius: 1rem;
     background: #ffffff;
@@ -49,8 +49,8 @@
 }
 
 .swal2-container .aurora-swal-icon {
-    margin: 0.25rem auto 0.5rem;
-    font-size: 0.74rem;
+    margin: 0.25rem auto 0.6rem;
+    font-size: 0.72rem;
 }
 
 .swal2-container .aurora-swal-title {
@@ -87,13 +87,14 @@
     flex: 1 1 0%;
     align-items: center;
     justify-content: center;
-    min-height: 42px;
+    min-height: 40px;
     margin: 0;
-    padding: 0.5rem 0.875rem;
+    padding: 0.5rem 0.9rem;
     border-radius: 0.75rem;
     font-size: 0.8125rem;
     font-weight: 700;
     line-height: 1.2;
+    white-space: nowrap;
     cursor: pointer;
     transition: background-color 150ms ease, border-color 150ms ease;
 }
@@ -129,11 +130,12 @@
 
 @media (min-width: 640px) {
     .swal2-container .aurora-swal-popup {
-        padding: 1.25rem 1.25rem 1.35rem;
+        width: min(92vw, 420px);
+        padding: 1.35rem 1.5rem 1.45rem;
     }
 
     .swal2-container .aurora-swal-icon {
-        font-size: 0.82rem;
+        font-size: 0.78rem;
     }
 
     .swal2-container .aurora-swal-title {

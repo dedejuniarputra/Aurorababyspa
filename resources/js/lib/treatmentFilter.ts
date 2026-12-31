@@ -1,17 +1,25 @@
-export type TreatmentCategory = 'all' | 'baby' | 'kids' | 'mom';
-export type TreatmentAgeGroup = 'all' | '0-12m' | '1-3y' | '4-12y' | 'mom';
+export type PresetTreatmentCategory = 'baby' | 'kids' | 'mom';
+export type TreatmentCategory = 'all' | PresetTreatmentCategory | (string & {});
+export type PresetTreatmentAgeGroup = '0-12m' | '1-3y' | '4-12y' | 'mom';
+export type TreatmentAgeGroup = 'all' | PresetTreatmentAgeGroup | (string & {});
 
 export interface TreatmentItem {
     id: string;
+    db_id?: number;
     title: string;
     description: string;
     price: string;
+    price_amount?: number;
     duration: string;
+    duration_minutes?: number;
     category: Exclude<TreatmentCategory, 'all'>;
     categoryLabel: string;
-    ageGroups: Exclude<TreatmentAgeGroup, 'all'>[];
+    ageGroups: string[];
     ageLabel: string;
     benefits: string[];
+    image_url?: string | null;
+    is_active?: boolean;
+    sort_order?: number;
 }
 
 export interface TreatmentFilterCriteria {
@@ -173,6 +181,47 @@ export const TREATMENTS: TreatmentItem[] = [
         ],
     },
 ];
+
+const AGE_LABEL_BY_VALUE: Record<string, string> = Object.fromEntries(
+    TREATMENT_AGE_OPTIONS.filter((opt) => opt.value !== 'all').map((opt) => [opt.value, opt.label]),
+);
+
+/** Resolve human-readable label for a preset key or custom manual age group. */
+export function getAgeGroupLabel(value: string): string {
+    return AGE_LABEL_BY_VALUE[value] ?? value;
+}
+
+/** Merge default category filter options with any custom categories configured by admin. */
+export function getTreatmentCategoryOptions(items: readonly TreatmentItem[]): { value: string; label: string }[] {
+    const options = TREATMENT_CATEGORY_OPTIONS.map((opt) => ({ value: String(opt.value), label: opt.label }));
+    const seen = new Set(options.map((opt) => opt.value.toLowerCase()));
+
+    for (const item of items) {
+        const value = item.category.trim();
+        if (!value || seen.has(value.toLowerCase())) continue;
+        seen.add(value.toLowerCase());
+        options.push({ value, label: item.categoryLabel || value });
+    }
+
+    return options;
+}
+
+/** Merge default age filter options with any custom age groups configured by admin. */
+export function getTreatmentAgeOptions(items: readonly TreatmentItem[]): { value: string; label: string }[] {
+    const options = TREATMENT_AGE_OPTIONS.map((opt) => ({ value: String(opt.value), label: opt.label }));
+    const seen = new Set(options.map((opt) => opt.value.toLowerCase()));
+
+    for (const item of items) {
+        for (const group of item.ageGroups) {
+            const trimmed = group.trim();
+            if (!trimmed || seen.has(trimmed.toLowerCase())) continue;
+            seen.add(trimmed.toLowerCase());
+            options.push({ value: trimmed, label: getAgeGroupLabel(trimmed) });
+        }
+    }
+
+    return options;
+}
 
 /** Filter treatments by trimmed case-insensitive name, category, and child age group. */
 export function filterTreatments(

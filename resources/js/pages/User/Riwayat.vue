@@ -6,7 +6,7 @@ import { formatChildAge, formatIndonesianDate, formatIndonesianWeekday, formatRu
 import { animateSlide, animateSoftReveal } from '@/lib/userPageMotion';
 import type { SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { Calendar, CheckCircle2, ChevronRight, Clock, Info, MessageCircle, ReceiptText, Sparkles } from 'lucide-vue-next';
+import { Calendar, CheckCircle2, ChevronRight, Clock, Info, MessageCircle, ReceiptText, Sparkles, XCircle } from 'lucide-vue-next';
 import { computed, nextTick, ref, watch } from 'vue';
 
 interface BookingTreatmentRow {
@@ -16,11 +16,13 @@ interface BookingTreatmentRow {
     duration: string;
 }
 
+type BookingStatus = 'pending' | 'verified' | 'cancelled';
+
 interface BookingRecord {
     id: number;
     booking_code: string;
     queue_number: string;
-    status: 'pending' | 'verified';
+    status: BookingStatus;
     treatments: BookingTreatmentRow[];
     visit_date: string | null;
     visit_time: string;
@@ -32,7 +34,7 @@ interface BookingRecord {
     tax_amount: number;
     total_amount: number;
     payment_type: 'dp' | 'lunas';
-    payment_method: 'bri' | 'qris';
+    payment_method: 'bri' | 'qris' | 'cash';
     paid_amount: number;
     remaining_amount: number;
     verified_at: string | null;
@@ -98,6 +100,38 @@ const formatTreatmentSummary = (treatments: BookingTreatmentRow[]): string => {
     return `${treatments[0].title} +${treatments.length - 1} lainnya`;
 };
 
+const BOOKING_STATUS_META: Record<BookingStatus, {
+    receiptLabel: string;
+    cardLabel: string;
+    receiptClass: string;
+    cardClass: string;
+    icon: typeof CheckCircle2;
+}> = {
+    verified: {
+        receiptLabel: 'STATUS: TERVERIFIKASI',
+        cardLabel: 'Terverifikasi Admin',
+        receiptClass: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+        cardClass: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+        icon: CheckCircle2,
+    },
+    cancelled: {
+        receiptLabel: 'STATUS: DIBATALKAN',
+        cardLabel: 'Dibatalkan',
+        receiptClass: 'border-rose-200 bg-rose-50 text-rose-700',
+        cardClass: 'border-rose-200 bg-rose-50 text-rose-700',
+        icon: XCircle,
+    },
+    pending: {
+        receiptLabel: 'STATUS: MENUNGGU',
+        cardLabel: 'Pending',
+        receiptClass: 'border-amber-200 bg-amber-50/90 text-amber-600',
+        cardClass: 'border-amber-200 bg-amber-50 text-amber-800',
+        icon: Clock,
+    },
+};
+
+const getStatusMeta = (status: BookingStatus) => BOOKING_STATUS_META[status] ?? BOOKING_STATUS_META.pending;
+
 const openDetail = (booking: BookingRecord | null): void => {
     selectedBooking.value = booking;
     nextTick(() => {
@@ -146,16 +180,13 @@ const buildAdminWhatsAppUrl = (booking: BookingRecord): string =>
         <div v-if="selectedBooking" ref="detailRef" class="mx-auto w-full max-w-md space-y-2.5">
             <div
                 class="flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-extrabold uppercase tracking-wider sm:text-xs"
-                :class="
-                    selectedBooking.status === 'verified'
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                        : 'border-amber-200 bg-amber-50/90 text-amber-600'
-                "
+                :class="getStatusMeta(selectedBooking.status).receiptClass"
             >
                 <CheckCircle2 v-if="selectedBooking.status === 'verified'" class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <XCircle v-else-if="selectedBooking.status === 'cancelled'" class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <Info v-else class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>
-                    {{ selectedBooking.status === 'verified' ? 'STATUS: TERVERIFIKASI' : 'STATUS: MENUNGGU' }}
+                    {{ getStatusMeta(selectedBooking.status).receiptLabel }}
                 </span>
             </div>
 
@@ -257,7 +288,16 @@ const buildAdminWhatsAppUrl = (booking: BookingRecord): string =>
                             <span class="font-semibold text-rose-600">- {{ formatRupiah(selectedBooking.discount_amount) }}</span>
                         </div>
                         <div class="flex items-center justify-between gap-3">
-                            <span class="text-slate-500">PPN (5%) &middot; {{ selectedBooking.payment_method === 'bri' ? 'BRI' : 'QRIS' }}</span>
+                            <span class="text-slate-500">
+                                PPN (5%) &middot;
+                                {{
+                                    selectedBooking.payment_method === 'bri'
+                                        ? 'BRI'
+                                        : selectedBooking.payment_method === 'cash'
+                                          ? 'Tunai'
+                                          : 'QRIS'
+                                }}
+                            </span>
                             <span class="font-semibold text-[#0f2342]">
                                 {{ formatRupiah(selectedBooking.tax_amount) }} &middot;
                                 {{ selectedBooking.payment_type === 'dp' ? 'DP' : 'Lunas' }}
@@ -345,15 +385,10 @@ const buildAdminWhatsAppUrl = (booking: BookingRecord): string =>
 
                         <span
                             class="inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold"
-                            :class="
-                                booking.status === 'verified'
-                                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                    : 'border-amber-200 bg-amber-50 text-amber-800'
-                            "
+                            :class="getStatusMeta(booking.status).cardClass"
                         >
-                            <CheckCircle2 v-if="booking.status === 'verified'" class="h-3 w-3 shrink-0" aria-hidden="true" />
-                            <Clock v-else class="h-3 w-3 shrink-0" aria-hidden="true" />
-                            <span>{{ booking.status === 'verified' ? 'Terverifikasi Admin' : 'Pending' }}</span>
+                            <component :is="getStatusMeta(booking.status).icon" class="h-3 w-3 shrink-0" aria-hidden="true" />
+                            <span>{{ getStatusMeta(booking.status).cardLabel }}</span>
                         </span>
                     </div>
 

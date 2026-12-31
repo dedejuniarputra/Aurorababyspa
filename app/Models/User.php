@@ -141,7 +141,10 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'is_active' => 'boolean',
             'child_birth_date' => 'date:Y-m-d',
+            'baby_stamps' => 'integer',
+            'mom_stamps' => 'integer',
             'password' => 'hashed',
         ];
     }

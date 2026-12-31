@@ -4,8 +4,8 @@ import Modal from '@/components/Modal.vue';
 import { Link } from '@inertiajs/vue3';
 import {
     filterTreatments,
-    TREATMENT_AGE_OPTIONS,
-    TREATMENT_CATEGORY_OPTIONS,
+    getTreatmentAgeOptions,
+    getTreatmentCategoryOptions,
     TREATMENTS,
     type TreatmentAgeGroup,
     type TreatmentCategory,
@@ -26,9 +26,20 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
-defineProps<{
-    embedded?: boolean;
-}>();
+const props = withDefaults(
+    defineProps<{
+        embedded?: boolean;
+        treatments?: TreatmentItem[];
+    }>(),
+    {
+        embedded: false,
+        treatments: undefined,
+    },
+);
+
+const catalog = computed<TreatmentItem[]>(() => (props.treatments?.length ? props.treatments : TREATMENTS));
+const categoryFilterOptions = computed(() => getTreatmentCategoryOptions(catalog.value));
+const ageFilterOptions = computed(() => getTreatmentAgeOptions(catalog.value));
 
 const searchQuery = ref('');
 const selectedCategory = ref<TreatmentCategory>('all');
@@ -42,7 +53,7 @@ const hasActiveFilters = computed(
 );
 
 const filteredTreatments = computed(() =>
-    filterTreatments(TREATMENTS, {
+    filterTreatments(catalog.value, {
         search: searchQuery.value,
         category: selectedCategory.value,
         ageGroup: selectedAgeGroup.value,
@@ -118,7 +129,7 @@ const selectedTreatment = ref<TreatmentItem | null>(null);
                             class="w-full rounded-xl border border-sky-100 bg-[#f8fbff] py-2 pl-2.5 pr-7 font-nunito text-[11px] font-semibold text-slate-700 transition focus:border-[#1b75bc] focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-200 sm:py-2.5 sm:pl-3 sm:pr-9 sm:text-sm"
                         >
                             <option
-                                v-for="option in TREATMENT_CATEGORY_OPTIONS"
+                                v-for="option in categoryFilterOptions"
                                 :key="option.value"
                                 :value="option.value"
                             >
@@ -132,7 +143,7 @@ const selectedTreatment = ref<TreatmentItem | null>(null);
                             class="w-full rounded-xl border border-sky-100 bg-[#f8fbff] py-2 pl-2.5 pr-7 font-nunito text-[11px] font-semibold text-slate-700 transition focus:border-[#1b75bc] focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-200 sm:py-2.5 sm:pl-3 sm:pr-9 sm:text-sm"
                         >
                             <option
-                                v-for="option in TREATMENT_AGE_OPTIONS"
+                                v-for="option in ageFilterOptions"
                                 :key="option.value"
                                 :value="option.value"
                             >
@@ -156,7 +167,7 @@ const selectedTreatment = ref<TreatmentItem | null>(null);
                     v-if="hasActiveFilters"
                     class="mt-2 font-nunito text-xs font-semibold text-slate-500"
                 >
-                    Menampilkan {{ filteredTreatments.length }} dari {{ TREATMENTS.length }} layanan
+                    Menampilkan {{ filteredTreatments.length }} dari {{ catalog.length }} layanan
                 </p>
             </div>
 
@@ -176,12 +187,21 @@ const selectedTreatment = ref<TreatmentItem | null>(null);
                 >
                     <div class="p-2 pb-0 sm:p-3 sm:pb-0">
                         <div
-                            class="flex h-24 w-full flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-sky-200/90 bg-sky-50/55 p-2 text-center sm:h-32 sm:rounded-xl sm:p-3 xl:h-36"
+                            class="flex h-24 w-full flex-col items-center justify-center overflow-hidden rounded-lg sm:h-32 sm:rounded-xl xl:h-36"
+                            :class="treatment.image_url ? 'border border-sky-100 bg-sky-50/40' : 'border-2 border-dashed border-sky-200/90 bg-sky-50/55 p-2 text-center sm:p-3'"
                         >
-                            <ImageIcon class="h-6 w-6 text-sky-300 sm:h-7 sm:w-7" aria-hidden="true" />
-                            <p class="mt-1 font-nunito text-[10px] font-semibold text-slate-400 sm:text-[11px]">
-                                480 &times; 240 px
-                            </p>
+                            <img
+                                v-if="treatment.image_url"
+                                :src="treatment.image_url"
+                                :alt="treatment.title"
+                                class="h-full w-full object-cover"
+                            />
+                            <template v-else>
+                                <ImageIcon class="h-6 w-6 text-sky-300 sm:h-7 sm:w-7" aria-hidden="true" />
+                                <p class="mt-1 font-nunito text-[10px] font-semibold text-slate-400 sm:text-[11px]">
+                                    480 &times; 240 px
+                                </p>
+                            </template>
                         </div>
                     </div>
 
@@ -252,11 +272,22 @@ const selectedTreatment = ref<TreatmentItem | null>(null);
 
         <Modal :show="Boolean(selectedTreatment)" max-width="lg" @close="selectedTreatment = null">
             <div v-if="selectedTreatment" class="p-4 font-nunito sm:p-5">
-                <div class="relative mb-3.5 flex h-36 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-sky-200/90 bg-sky-50/45 p-4 text-center sm:mb-4 sm:h-44">
-                    <ImageIcon class="h-8 w-8 text-sky-300" aria-hidden="true" />
-                    <p class="mt-1 font-nunito text-xs font-semibold text-slate-400">
-                        480 &times; 240 px
-                    </p>
+                <div
+                    class="relative mb-3.5 flex h-36 w-full flex-col items-center justify-center overflow-hidden rounded-xl sm:mb-4 sm:h-44"
+                    :class="selectedTreatment.image_url ? 'border border-sky-100 bg-sky-50/40' : 'border-2 border-dashed border-sky-200/90 bg-sky-50/45 p-4 text-center'"
+                >
+                    <img
+                        v-if="selectedTreatment.image_url"
+                        :src="selectedTreatment.image_url"
+                        :alt="selectedTreatment.title"
+                        class="h-full w-full object-cover"
+                    />
+                    <template v-else>
+                        <ImageIcon class="h-8 w-8 text-sky-300" aria-hidden="true" />
+                        <p class="mt-1 font-nunito text-xs font-semibold text-slate-400">
+                            480 &times; 240 px
+                        </p>
+                    </template>
                     <button
                         type="button"
                         aria-label="Tutup detail layanan"
