@@ -20,7 +20,7 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
-type AttendanceStatus = 'hadir' | 'izin' | 'sakit' | 'alpha';
+type AttendanceStatus = 'hadir' | 'izin' | 'sakit' | 'cuti' | 'libur' | 'alpha';
 
 interface EmployeeOption {
     id: number;
@@ -39,8 +39,11 @@ interface AttendanceRow {
     attendance_date: string | null;
     status: AttendanceStatus;
     check_in_time: string | null;
+    check_in_photo_url?: string | null;
     check_out_time: string | null;
+    check_out_photo_url?: string | null;
     notes: string | null;
+    proof_url?: string | null;
 }
 
 const props = withDefaults(
@@ -58,6 +61,8 @@ const STATUS_META: Record<AttendanceStatus, { label: string; badgeClass: string 
     hadir: { label: 'Hadir', badgeClass: 'border-emerald-300 bg-emerald-50 text-emerald-700' },
     izin: { label: 'Izin', badgeClass: 'border-sky-300 bg-sky-50 text-[#155f99]' },
     sakit: { label: 'Sakit', badgeClass: 'border-amber-300 bg-amber-50 text-amber-800' },
+    cuti: { label: 'Cuti', badgeClass: 'border-teal-300 bg-teal-50 text-teal-700' },
+    libur: { label: 'Libur', badgeClass: 'border-violet-300 bg-violet-50 text-violet-700' },
     alpha: { label: 'Alpha', badgeClass: 'border-rose-300 bg-rose-50 text-rose-700' },
 };
 
@@ -86,7 +91,7 @@ const form = useForm<{
 });
 
 const statusCounts = computed(() => {
-    const counts: Record<AttendanceStatus, number> = { hadir: 0, izin: 0, sakit: 0, alpha: 0 };
+    const counts: Record<AttendanceStatus, number> = { hadir: 0, izin: 0, sakit: 0, cuti: 0, libur: 0, alpha: 0 };
     for (const row of props.attendances) {
         if (row.status in counts) counts[row.status] += 1;
     }
@@ -224,6 +229,12 @@ const resetFilters = (): void => {
                         <span class="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-amber-800">
                             Sakit: {{ statusCounts.sakit }}
                         </span>
+                        <span class="rounded-md border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-teal-700">
+                            Cuti: {{ statusCounts.cuti }}
+                        </span>
+                        <span class="rounded-md border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-violet-700">
+                            Libur: {{ statusCounts.libur }}
+                        </span>
                         <span class="rounded-md border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-rose-700">
                             Alpha: {{ statusCounts.alpha }}
                         </span>
@@ -293,6 +304,8 @@ const resetFilters = (): void => {
                                     <option value="hadir">Hadir</option>
                                     <option value="izin">Izin</option>
                                     <option value="sakit">Sakit</option>
+                                    <option value="cuti">Cuti</option>
+                                    <option value="libur">Libur</option>
                                     <option value="alpha">Alpha</option>
                                 </select>
                                 <ChevronDown class="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" aria-hidden="true" />
@@ -316,7 +329,7 @@ const resetFilters = (): void => {
 
                             <div>
                                 <label for="att_check_out" class="block text-xs font-bold text-slate-700">
-                                    Jam Keluar
+                                    Jam Pulang
                                 </label>
                                 <input
                                     id="att_check_out"
@@ -424,7 +437,7 @@ const resetFilters = (): void => {
                                 <th scope="col" class="px-4 py-3">Nama Karyawan</th>
                                 <th scope="col" class="px-4 py-3">Tanggal</th>
                                 <th scope="col" class="px-4 py-3">Jam Masuk</th>
-                                <th scope="col" class="px-4 py-3">Jam Keluar</th>
+                                <th scope="col" class="px-4 py-3">Jam Pulang</th>
                                 <th scope="col" class="px-4 py-3 text-center">Status</th>
                                 <th scope="col" class="px-4 py-3">Catatan</th>
                                 <th scope="col" class="w-28 px-4 py-3 text-center">Aksi</th>
@@ -447,14 +460,36 @@ const resetFilters = (): void => {
                                     {{ formatIndonesianDate(row.attendance_date, '-') }}
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 font-semibold text-slate-700">
-                                    <span v-if="row.check_in_time" class="inline-flex items-center gap-1">
-                                        <Clock class="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                                        {{ row.check_in_time }} WIB
-                                    </span>
+                                    <div v-if="row.check_in_time" class="inline-flex items-center gap-1.5">
+                                        <span class="inline-flex items-center gap-1">
+                                            <Clock class="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                                            {{ row.check_in_time }} WIB
+                                        </span>
+                                        <a
+                                            v-if="row.check_in_photo_url"
+                                            :href="row.check_in_photo_url"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="rounded border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[10px] font-bold text-[#155f99] hover:bg-sky-100"
+                                        >
+                                            Selfie
+                                        </a>
+                                    </div>
                                     <span v-else class="text-slate-400">-</span>
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 font-semibold text-slate-700">
-                                    <span v-if="row.check_out_time">{{ row.check_out_time }} WIB</span>
+                                    <div v-if="row.check_out_time" class="inline-flex items-center gap-1.5">
+                                        <span>{{ row.check_out_time }} WIB</span>
+                                        <a
+                                            v-if="row.check_out_photo_url"
+                                            :href="row.check_out_photo_url"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="rounded border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[10px] font-bold text-[#155f99] hover:bg-sky-100"
+                                        >
+                                            Selfie
+                                        </a>
+                                    </div>
                                     <span v-else class="text-slate-400">-</span>
                                 </td>
                                 <td class="px-4 py-3 text-center">
@@ -466,7 +501,18 @@ const resetFilters = (): void => {
                                     </span>
                                 </td>
                                 <td class="px-4 py-3 font-medium text-slate-600">
-                                    {{ row.notes || '-' }}
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span>{{ row.notes || '-' }}</span>
+                                        <a
+                                            v-if="row.proof_url"
+                                            :href="row.proof_url"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 hover:bg-amber-100"
+                                        >
+                                            Surat Dokter
+                                        </a>
+                                    </div>
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 text-center">
                                     <div class="inline-flex items-center justify-center gap-1.5">

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\EmployeeManagementController as AdminEmployeeMana
 use App\Http\Controllers\Admin\MedicalRecordController as AdminMedicalRecordController;
 use App\Http\Controllers\Admin\ScheduleController as AdminScheduleController;
 use App\Http\Controllers\Admin\TreatmentController as AdminTreatmentController;
+use App\Http\Controllers\Karyawan\PortalController as KaryawanPortalController;
 use App\Http\Controllers\LandingpageController;
 use App\Http\Controllers\User\BookingController as UserBookingController;
 use App\Http\Controllers\User\ProfileController as UserProfileController;
@@ -91,7 +92,13 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
 });
 
 Route::middleware(['auth', 'verified', 'role:karyawan'])->prefix('karyawan')->name('karyawan.')->group(function () {
-    Route::get('home', AdminDashboardController::class)->name('home');
+    Route::get('home', [KaryawanPortalController::class, 'home'])->name('home');
+    Route::post('absensi', [KaryawanPortalController::class, 'storeAttendance'])->name('absensi.store');
+    Route::delete('absensi/libur/{attendance}', [KaryawanPortalController::class, 'destroyHoliday'])->name('absensi.libur.destroy');
+    Route::get('jadwal', [KaryawanPortalController::class, 'schedule'])->name('jadwal');
+    Route::get('pendapatan', [KaryawanPortalController::class, 'income'])->name('pendapatan');
+    Route::get('profile', [KaryawanPortalController::class, 'profile'])->name('profile');
+    Route::post('profile', [KaryawanPortalController::class, 'updateProfile'])->name('profile.update');
     Route::get('pesanan', AdminBookingController::class)->name('pesanan');
     Route::patch('pesanan/bulk-status', [AdminBookingController::class, 'bulkUpdateStatus'])->name('pesanan.bulk-status');
     Route::patch('pesanan/{booking}/status', [AdminBookingController::class, 'updateStatus'])->name('pesanan.status');

@@ -153,10 +153,28 @@ class DashboardTest extends TestCase
 
         $this->actingAs($karyawan)->get('/karyawan/home')
             ->assertInertia(fn ($page) => $page
-                ->component('SuperAdmin/Dashboard')
-                ->where('stats.monthlyRevenue', null)
-                ->has('stats.pendingBookings')
-                ->has('stats.todayBookings'));
+                ->component('Karyawan/Home')
+                ->has('todaySchedulesCount')
+                ->has('commissionSummary'));
+
+        $this->actingAs($karyawan)->get('/karyawan/jadwal')
+            ->assertInertia(fn ($page) => $page->component('Karyawan/Jadwal'));
+
+        $this->actingAs($karyawan)->get('/karyawan/pendapatan')
+            ->assertInertia(fn ($page) => $page->component('Karyawan/Pendapatan'));
+
+        $this->actingAs($karyawan)->get('/karyawan/profile')
+            ->assertInertia(fn ($page) => $page->component('Karyawan/Profile'));
+
+        $this->actingAs($karyawan)->post('/karyawan/absensi', [
+            'action_type' => 'check_in',
+            'notes' => 'Hadir shift pagi',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('employee_attendances', [
+            'user_id' => $karyawan->id,
+            'status' => 'hadir',
+        ]);
 
         $this->actingAs($admin)->get('/admin/dashboard')
             ->assertInertia(fn ($page) => $page

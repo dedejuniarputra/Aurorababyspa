@@ -34,8 +34,11 @@ class EmployeeManagementController extends Controller
                 'attendance_date' => $attendance->attendance_date?->format('Y-m-d'),
                 'status' => $attendance->status,
                 'check_in_time' => $attendance->check_in_time,
+                'check_in_photo_url' => $attendance->checkInPhotoUrl(),
                 'check_out_time' => $attendance->check_out_time,
+                'check_out_photo_url' => $attendance->checkOutPhotoUrl(),
                 'notes' => $attendance->notes,
+                'proof_url' => $attendance->proofUrl(),
             ])
             ->values();
 
